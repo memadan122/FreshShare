@@ -1,10 +1,32 @@
 import { View, Text, ScrollView, TouchableOpacity, Alert, Linking, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { signOut } from 'firebase/auth';
+import { auth } from '../config/firebase';
 import { user, supportEmail } from '../data/user';
 import { colors, fontSize, radius } from '../constants/theme';
 
+const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 export default function ProfileScreen({ navigation }) {
+  const currentUser = auth.currentUser;
+  const name = currentUser?.displayName || 'Food saver';
+  const email = currentUser?.email || '';
+
+  // e.g. "Madan Bastakoti" -> "MB"
+  const initials = name
+    .split(' ')
+    .map((word) => word[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  let memberSince = '';
+  if (currentUser?.metadata?.creationTime) {
+    const date = new Date(currentUser.metadata.creationTime);
+    memberSince = months[date.getMonth()] + ' ' + date.getFullYear();
+  }
+
   // opens the phone's email app with the support address filled in
   const contactSupport = () => {
     Linking.openURL('mailto:' + supportEmail + '?subject=FreshShare%20help').catch(() => {
@@ -19,14 +41,21 @@ export default function ProfileScreen({ navigation }) {
   const logOut = () => {
     Alert.alert('Log out', 'Are you sure you want to log out?', [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Log out', style: 'destructive', onPress: () => navigation.replace('Login') },
+      {
+        text: 'Log out',
+        style: 'destructive',
+        onPress: async () => {
+          await signOut(auth);
+          navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+        },
+      },
     ]);
   };
 
   const menu = [
     { title: 'Account details', icon: 'person-outline', onPress: comingSoon },
     { title: 'Payment methods', icon: 'card-outline', onPress: comingSoon },
-    { title: 'Settings', icon: 'settings-outline', onPress: comingSoon },
+    { title: 'Settings', icon: 'settings-outline', onPress: () => navigation.navigate('Settings') },
     { title: 'Help & support', icon: 'help-circle-outline', onPress: contactSupport },
   ];
 
@@ -37,12 +66,12 @@ export default function ProfileScreen({ navigation }) {
 
         <View style={styles.userRow}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{user.initials}</Text>
+            <Text style={styles.avatarText}>{initials}</Text>
           </View>
-          <View>
-            <Text style={styles.name}>{user.name}</Text>
-            <Text style={styles.email}>{user.email}</Text>
-            <Text style={styles.since}>Food saver since {user.memberSince}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.name}>{name}</Text>
+            <Text style={styles.email}>{email}</Text>
+            {memberSince !== '' && <Text style={styles.since}>Food saver since {memberSince}</Text>}
           </View>
         </View>
 

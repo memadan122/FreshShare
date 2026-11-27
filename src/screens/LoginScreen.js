@@ -1,7 +1,11 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '../config/firebase';
+import { getAuthErrorMessage } from '../utils/authErrors';
 import Logo from '../components/Logo';
 import InputField from '../components/InputField';
 import PrimaryButton from '../components/PrimaryButton';
@@ -11,13 +15,45 @@ import { colors, fontSize, radius } from '../constants/theme';
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = () => {
-    if (email === '' || password === '') {
+  const handleLogin = async () => {
+    if (email.trim() === '' || password === '') {
       Alert.alert('Missing details', 'Please enter your email and password.');
       return;
     }
-    navigation.replace('Main');
+
+    setLoading(true);
+    try {
+      const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+
+      // make sure this is a customer account
+      const userDoc = await getDoc(doc(db, 'users', result.user.uid));
+      if (userDoc.exists() && userDoc.data().role === 'partner') {
+        await signOut(auth);
+        Alert.alert('Partner account', 'This is a restaurant partner account. Please use Partner login.');
+        setLoading(false);
+        return;
+      }
+
+      navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
+    } catch (error) {
+      Alert.alert('Login failed', getAuthErrorMessage(error.code));
+    }
+    setLoading(false);
+  };
+
+  const handleForgotPassword = async () => {
+    if (email.trim() === '') {
+      Alert.alert('Enter your email', 'Type your email address above first.');
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      Alert.alert('Check your email', 'We sent you a link to reset your password.');
+    } catch (error) {
+      Alert.alert('Error', getAuthErrorMessage(error.code));
+    }
   };
 
   const comingSoon = () => {
@@ -48,11 +84,15 @@ export default function LoginScreen({ navigation }) {
           secure
         />
 
-        <TouchableOpacity style={styles.forgot} onPress={comingSoon}>
+        <TouchableOpacity style={styles.forgot} onPress={handleForgotPassword}>
           <Text style={styles.link}>Forgot password?</Text>
         </TouchableOpacity>
 
-        <PrimaryButton title="Log in" onPress={handleLogin} />
+        {loading ? (
+          <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />
+        ) : (
+          <PrimaryButton title="Log in" onPress={handleLogin} />
+        )}
 
         <View style={styles.dividerRow}>
           <View style={styles.line} />
@@ -67,7 +107,7 @@ export default function LoginScreen({ navigation }) {
 
         <View style={styles.signupRow}>
           <Text style={styles.muted}>New to FreshShare? </Text>
-          <TouchableOpacity onPress={comingSoon}>
+          <TouchableOpacity onPress={() => navigation.navigate('SignUp')}>
             <Text style={styles.link}>Sign up</Text>
           </TouchableOpacity>
         </View>
@@ -108,6 +148,9 @@ const styles = StyleSheet.create({
   forgot: {
     alignSelf: 'flex-end',
     marginBottom: 20,
+  },
+  loader: {
+    height: 56,
   },
   link: {
     fontSize: fontSize.label,

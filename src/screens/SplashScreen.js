@@ -2,16 +2,31 @@ import { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from '../config/firebase';
 import { colors, fontSize } from '../constants/theme';
 
 export default function SplashScreen({ navigation }) {
   useEffect(() => {
-    // go to onboarding after 2 seconds
-    const timer = setTimeout(() => {
-      navigation.replace('Onboarding');
-    }, 2000);
+    let timer;
 
-    return () => clearTimeout(timer);
+    // wait for Firebase to tell us if someone is already logged in
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      unsubscribe();
+
+      timer = setTimeout(() => {
+        if (user) {
+          navigation.replace('Main');
+        } else {
+          navigation.replace('Onboarding');
+        }
+      }, 2000);
+    });
+
+    return () => {
+      unsubscribe();
+      clearTimeout(timer);
+    };
   }, [navigation]);
 
   return (

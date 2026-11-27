@@ -5,11 +5,15 @@ import { Ionicons } from '@expo/vector-icons';
 import DealCard from '../components/DealCard';
 import { deals, categories } from '../data/deals';
 import { user } from '../data/user';
+import { auth } from '../config/firebase';
 import { colors, fontSize, radius } from '../constants/theme';
 
 export default function HomeScreen({ navigation }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
+
+  const fullName = auth.currentUser?.displayName || '';
+  const firstName = fullName.split(' ')[0] || 'there';
 
   // filter deals by the selected chip and the search text
   const filteredDeals = deals.filter((deal) => {
@@ -26,7 +30,7 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.header}>
           <View>
             <View style={styles.greetingRow}>
-              <Text style={styles.greeting}>Hello, {user.firstName}</Text>
+              <Text style={styles.greeting}>Hello, {firstName}</Text>
               <Ionicons name="sunny-outline" size={28} color={colors.text} />
             </View>
             <View style={styles.locationRow}>
