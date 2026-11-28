@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { addDoc, collection, doc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../../config/firebase';
 import PrimaryButton from '../../components/PrimaryButton';
 import PhotoViewer from '../../components/PhotoViewer';
@@ -22,8 +22,13 @@ import { colors, fontSize, radius } from '../../constants/theme';
 
 const pickupTimes = ['12:00–2:00 PM', '4:00–6:00 PM', '5:00–7:00 PM', '7:00–9:00 PM'];
 
-export default function AddDealScreen({ navigation }) {
+export default function AddDealScreen({ navigation, route }) {
+  // if a dealId is passed in, we are editing an existing deal
+  const dealId = route.params?.dealId;
+  const editing = dealId ? true : false;
+
   const [business, setBusiness] = useState(null);
+  const [sold, setSold] = useState(0);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [originalPrice, setOriginalPrice] = useState('');
@@ -42,6 +47,23 @@ export default function AddDealScreen({ navigation }) {
         setBusiness(userDoc.data());
       }
     });
+
+    // fill in the form when editing
+    if (editing) {
+      getDoc(doc(db, 'deals', dealId)).then((dealDoc) => {
+        if (dealDoc.exists()) {
+          const deal = dealDoc.data();
+          setTitle(deal.title);
+          setDescription(deal.description);
+          setOriginalPrice(deal.originalPrice.toFixed(2));
+          setPrice(deal.price.toFixed(2));
+          setQuantity(deal.bagsLeft);
+          setPickupTime(deal.pickupTime);
+          setPhoto(deal.photo || null);
+          setSold(deal.sold);
+        }
+      });
+    }
   }, []);
 
   const getPhoto = async (fromCamera) => {
@@ -90,6 +112,28 @@ export default function AddDealScreen({ navigation }) {
     }
 
     setSaving(true);
+
+    if (editing) {
+      try {
+        await updateDoc(doc(db, 'deals', dealId), {
+          title: title.trim(),
+          description: description.trim(),
+          originalPrice: original,
+          price: discounted,
+          quantity: sold + quantity,
+          bagsLeft: quantity,
+          pickupTime: pickupTime,
+          photo: photo,
+        });
+        Alert.alert('Deal updated', 'Your changes have been saved.');
+        navigation.goBack();
+      } catch (error) {
+        Alert.alert('Could not save', 'Please check your connection and try again.');
+      }
+      setSaving(false);
+      return;
+    }
+
     try {
       await addDoc(collection(db, 'deals'), {
         partnerId: auth.currentUser.uid,
@@ -109,8 +153,8 @@ export default function AddDealScreen({ navigation }) {
         createdAt: serverTimestamp(),
       });
 
-      Alert.alert('Deal published', 'Your ' + quantity + ' bags are now live.');
-      navigation.goBack();
+      // go to Manage deals and show the "Deal published" banner
+      navigation.navigate('PartnerMain', { screen: 'Deals', params: { publishedBags: quantity } });
     } catch (error) {
       Alert.alert('Could not publish', 'Please check your connection and try again.');
     }
@@ -126,7 +170,7 @@ export default function AddDealScreen({ navigation }) {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="chevron-back" size={28} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Add new deal</Text>
+        <Text style={styles.headerTitle}>{editing ? 'Edit deal' : 'Add new deal'}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -195,7 +239,7 @@ export default function AddDealScreen({ navigation }) {
           </View>
         </View>
 
-        <Text style={styles.label}>Quantity available</Text>
+        <Text style={styles.label}>{editing ? 'Bags left' : 'Quantity available'}</Text>
         <View style={styles.stepper}>
           <TouchableOpacity style={styles.stepButton} onPress={() => changeQuantity(-1)}>
             <Ionicons name="remove" size={22} color={colors.text} />
@@ -225,7 +269,7 @@ export default function AddDealScreen({ navigation }) {
         {saving ? (
           <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />
         ) : (
-          <PrimaryButton title="Publish deal" onPress={handlePublish} />
+          <PrimaryButton title={editing ? 'Save changes' : 'Publish deal'} onPress={handlePublish} />
         )}
       </ScrollView>
     </SafeAreaView>
