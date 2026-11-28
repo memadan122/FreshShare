@@ -17,17 +17,10 @@ import { auth, db } from '../../config/firebase';
 import PrimaryButton from '../../components/PrimaryButton';
 import PhotoViewer from '../../components/PhotoViewer';
 import { takePhoto, chooseFromGallery } from '../../utils/pickImage';
+import { getDealImage } from '../../utils/dealImage';
 import { colors, fontSize, radius } from '../../constants/theme';
 
 const pickupTimes = ['12:00–2:00 PM', '4:00–6:00 PM', '5:00–7:00 PM', '7:00–9:00 PM'];
-
-// default photo for each type of business
-const defaultImages = {
-  Bakery: require('../../../assets/images/bread-bag.jpg'),
-  Restaurant: require('../../../assets/images/spice-bag.jpg'),
-  Café: require('../../../assets/images/bowl-bag.jpg'),
-  Grocery: require('../../../assets/images/bakery-bag.jpg'),
-};
 
 export default function AddDealScreen({ navigation }) {
   const [business, setBusiness] = useState(null);
@@ -125,7 +118,7 @@ export default function AddDealScreen({ navigation }) {
   };
 
   // show the partner's own photo, or a default one for their business type
-  const image = photo ? { uri: photo } : defaultImages[business?.businessType] || defaultImages.Bakery;
+  const image = getDealImage({ photo: photo, category: business?.businessType });
 
   return (
     <SafeAreaView style={styles.container}>
