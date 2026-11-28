@@ -1,22 +1,20 @@
-import { useState } from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fontSize, radius } from '../constants/theme';
 import { getDiscount } from '../data/deals';
+import { getDealImage } from '../utils/dealImage';
 
-export default function DealCard({ deal, onPress }) {
-  const [liked, setLiked] = useState(false);
-
+export default function DealCard({ deal, onPress, liked, onToggleLike }) {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
       <View>
-        <Image source={deal.image} style={styles.image} />
+        <Image source={getDealImage(deal)} style={styles.image} />
 
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{getDiscount(deal)}% off</Text>
         </View>
 
-        <TouchableOpacity style={styles.heart} onPress={() => setLiked(!liked)}>
+        <TouchableOpacity style={styles.heart} onPress={onToggleLike}>
           <Ionicons name={liked ? 'heart' : 'heart-outline'} size={22} color={colors.primary} />
         </TouchableOpacity>
       </View>
@@ -24,7 +22,7 @@ export default function DealCard({ deal, onPress }) {
       <View style={styles.info}>
         <View style={styles.row}>
           <Text style={styles.shop}>{deal.shop}</Text>
-          <Text style={styles.muted}>{deal.distance}</Text>
+          <Text style={styles.muted}>{deal.category}</Text>
         </View>
 
         <Text style={[styles.muted, styles.title]}>
@@ -94,6 +92,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   shop: {
+    flex: 1,
     fontSize: fontSize.heading - 2,
     fontWeight: '700',
     color: colors.text,

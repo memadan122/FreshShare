@@ -1,33 +1,49 @@
-import { useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { deals } from '../data/deals';
+import { collection, doc, onSnapshot } from 'firebase/firestore';
+import { auth, db } from '../config/firebase';
+import { getDealImage } from '../utils/dealImage';
+import { toggleFavorite } from '../utils/favorites';
 import { colors, fontSize, radius } from '../constants/theme';
 
 export default function FavoritesScreen({ navigation }) {
-  // start with the first three shops saved
-  const [favorites, setFavorites] = useState(deals.slice(0, 3));
+  const [favoriteIds, setFavoriteIds] = useState([]);
+  const [deals, setDeals] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const removeFavorite = (id) => {
-    setFavorites(favorites.filter((item) => item.id !== id));
-  };
+  useEffect(() => {
+    const stopUser = onSnapshot(doc(db, 'users', auth.currentUser.uid), (userDoc) => {
+      setFavoriteIds(userDoc.data()?.favorites || []);
+    });
+    const stopDeals = onSnapshot(
+      collection(db, 'deals'),
+      (snapshot) => {
+        setDeals(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })));
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
+    return () => {
+      stopUser();
+      stopDeals();
+    };
+  }, []);
+
+  const favorites = deals.filter((deal) => favoriteIds.includes(deal.id));
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Your favorites</Text>
-          <TouchableOpacity
-            onPress={() => Alert.alert('Edit favorites', 'Tap the heart on a shop to remove it.')}
-          >
-            <Text style={styles.edit}>Edit</Text>
-          </TouchableOpacity>
-        </View>
+        <Text style={styles.title}>Your favorites</Text>
 
         <Text style={styles.subtitle}>
-          Your go-to spots, all in one place. {favorites.length} saved shops with fresh deals today.
+          Your go-to spots, all in one place. {favorites.length} saved{' '}
+          {favorites.length === 1 ? 'deal' : 'deals'}. Tap the heart to remove one.
         </Text>
+
+        {loading && <ActivityIndicator size="large" color={colors.primary} />}
 
         {favorites.map((deal) => (
           <TouchableOpacity
@@ -36,13 +52,11 @@ export default function FavoritesScreen({ navigation }) {
             activeOpacity={0.85}
             onPress={() => navigation.navigate('DealDetail', { dealId: deal.id })}
           >
-            <Image source={deal.thumbnail} style={styles.image} />
+            <Image source={getDealImage(deal)} style={styles.image} />
 
             <View style={styles.info}>
               <Text style={styles.shop}>{deal.shop}</Text>
-              <Text style={styles.muted}>
-                ★ {deal.rating} · {deal.distance}
-              </Text>
+              <Text style={styles.muted}>{deal.title}</Text>
 
               <View style={styles.priceRow}>
                 <Text style={styles.price}>${deal.price.toFixed(2)}</Text>
@@ -50,16 +64,20 @@ export default function FavoritesScreen({ navigation }) {
               </View>
 
               <Text style={styles.muted}>Pickup {deal.pickupTime}</Text>
-              <Text style={styles.bags}>{deal.bagsLeft} bags today</Text>
+              {deal.status === 'active' && deal.bagsLeft > 0 ? (
+                <Text style={styles.bags}>{deal.bagsLeft} bags today</Text>
+              ) : (
+                <Text style={styles.soldOut}>Not available right now</Text>
+              )}
             </View>
 
-            <TouchableOpacity onPress={() => removeFavorite(deal.id)}>
+            <TouchableOpacity onPress={() => toggleFavorite(deal.id, true)}>
               <Ionicons name="heart" size={24} color={colors.primary} />
             </TouchableOpacity>
           </TouchableOpacity>
         ))}
 
-        {favorites.length === 0 && (
+        {!loading && favorites.length === 0 && (
           <Text style={styles.empty}>No favorites yet. Tap the heart on a deal to save it.</Text>
         )}
 
@@ -83,21 +101,11 @@ const styles = StyleSheet.create({
   content: {
     padding: 16,
   },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 8,
-  },
   title: {
+    marginTop: 8,
     fontSize: fontSize.title,
     fontWeight: '700',
     color: colors.text,
-  },
-  edit: {
-    fontSize: fontSize.body,
-    fontWeight: '600',
-    color: colors.primary,
   },
   subtitle: {
     marginTop: 16,
@@ -155,6 +163,12 @@ const styles = StyleSheet.create({
     fontSize: fontSize.small + 1,
     fontWeight: '600',
     color: colors.primary,
+    marginTop: 4,
+  },
+  soldOut: {
+    fontSize: fontSize.small + 1,
+    fontWeight: '600',
+    color: colors.accent,
     marginTop: 4,
   },
   empty: {

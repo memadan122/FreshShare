@@ -1,13 +1,44 @@
-import { useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { auth, db } from '../config/firebase';
 import PrimaryButton from '../components/PrimaryButton';
-import { activeOrders, pastOrders } from '../data/orders';
+import { getDealImage } from '../utils/dealImage';
 import { colors, fontSize, radius } from '../constants/theme';
+
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatDate(timestamp) {
+  if (!timestamp) return 'Today';
+  const date = timestamp.toDate();
+  return months[date.getMonth()] + ' ' + date.getDate();
+}
 
 export default function OrdersScreen({ navigation }) {
   const [tab, setTab] = useState('active');
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const ordersQuery = query(collection(db, 'orders'), where('customerId', '==', auth.currentUser.uid));
+    const unsubscribe = onSnapshot(
+      ordersQuery,
+      (snapshot) => {
+        const list = snapshot.docs.map((item) => ({ id: item.id, ...item.data() }));
+        // newest orders first
+        list.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        setOrders(list);
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
+    return unsubscribe;
+  }, []);
+
+  const activeOrders = orders.filter((order) => order.status !== 'Picked up');
+  const pastOrders = orders.filter((order) => order.status === 'Picked up');
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -31,21 +62,27 @@ export default function OrdersScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        {tab === 'active' ? (
+        {loading && <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 24 }} />}
+
+        {!loading && tab === 'active' && (
           <View>
-            <Text style={styles.sectionLabel}>TODAY · SUNDAY, OCT 11</Text>
+            <Text style={styles.sectionLabel}>READY FOR PICKUP</Text>
+
+            {activeOrders.length === 0 && (
+              <Text style={styles.empty}>No active orders. Find a deal on the Home tab!</Text>
+            )}
 
             {activeOrders.map((order) => (
               <View key={order.id} style={styles.card}>
                 <View style={styles.orderRow}>
-                  <Image source={order.thumbnail} style={styles.thumbnail} />
-                  <View>
+                  <Image source={getDealImage(order)} style={styles.thumbnail} />
+                  <View style={{ flex: 1 }}>
                     <Text style={styles.shop}>{order.shop}</Text>
                     <Text style={styles.muted}>
-                      {order.quantity} × {order.item}
+                      {order.quantity} × {order.title}
                     </Text>
                     <Text style={styles.small}>
-                      {order.id} · Paid ${order.paid.toFixed(2)}
+                      {order.code} · Paid ${order.price.toFixed(2)}
                     </Text>
                   </View>
                 </View>
@@ -55,15 +92,17 @@ export default function OrdersScreen({ navigation }) {
                     <Text style={styles.small}>PICK UP TODAY</Text>
                     <Text style={styles.time}>{order.pickupTime}</Text>
                   </View>
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{order.status}</Text>
+                  <View style={[styles.badge, order.status === 'Reserved' && styles.badgeOrange]}>
+                    <Text style={[styles.badgeText, order.status === 'Reserved' && styles.badgeTextOrange]}>
+                      {order.status}
+                    </Text>
                   </View>
                 </View>
 
                 <PrimaryButton
                   title="Show pickup code"
                   icon="qr-code-outline"
-                  onPress={() => navigation.navigate('Reserved', { dealId: order.dealId })}
+                  onPress={() => navigation.navigate('Reserved', { orderId: order.id })}
                 />
               </View>
             ))}
@@ -75,21 +114,25 @@ export default function OrdersScreen({ navigation }) {
               </Text>
             </View>
           </View>
-        ) : (
+        )}
+
+        {!loading && tab === 'past' && (
           <View>
             <Text style={styles.sectionLabel}>RECENT RESCUES</Text>
+
+            {pastOrders.length === 0 && <Text style={styles.empty}>No past orders yet.</Text>}
 
             {pastOrders.map((order) => (
               <View key={order.id} style={styles.card}>
                 <View style={styles.orderRow}>
-                  <Image source={order.thumbnail} style={styles.thumbnail} />
-                  <View>
+                  <Image source={getDealImage(order)} style={styles.thumbnail} />
+                  <View style={{ flex: 1 }}>
                     <Text style={styles.shop}>{order.shop}</Text>
                     <Text style={styles.muted}>
-                      {order.item} · ${order.paid.toFixed(2)}
+                      {order.title} · ${order.price.toFixed(2)}
                     </Text>
                     <Text style={styles.small}>
-                      {order.date} · {order.pickupTime}
+                      {formatDate(order.createdAt)} · {order.pickupTime}
                     </Text>
                   </View>
                 </View>
@@ -98,7 +141,7 @@ export default function OrdersScreen({ navigation }) {
                   <View style={styles.badge}>
                     <Text style={styles.badgeText}>{order.status}</Text>
                   </View>
-                  <Text style={styles.small}>{order.id}</Text>
+                  <Text style={styles.small}>{order.code}</Text>
                   <TouchableOpacity
                     onPress={() => navigation.navigate('DealDetail', { dealId: order.dealId })}
                   >
@@ -111,7 +154,7 @@ export default function OrdersScreen({ navigation }) {
             <View style={styles.tip}>
               <Ionicons name="leaf-outline" size={22} color={colors.primary} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.tipTitle}>12 meals rescued and counting</Text>
+                <Text style={styles.tipTitle}>{pastOrders.length} bags rescued and counting</Text>
                 <Text style={styles.tipText}>Thanks for giving good food a second chance.</Text>
               </View>
             </View>
@@ -167,6 +210,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.textMuted,
   },
+  empty: {
+    textAlign: 'center',
+    color: colors.textMuted,
+    marginVertical: 16,
+  },
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
@@ -217,10 +265,16 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.pill,
   },
+  badgeOrange: {
+    backgroundColor: colors.accentLight,
+  },
   badgeText: {
     fontSize: fontSize.small,
     fontWeight: '600',
     color: colors.primaryDark,
+  },
+  badgeTextOrange: {
+    color: colors.accent,
   },
   pastRow: {
     flexDirection: 'row',

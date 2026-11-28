@@ -1,17 +1,38 @@
-import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, Image, ScrollView, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '../config/firebase';
 import PrimaryButton from '../components/PrimaryButton';
 import SecondaryButton from '../components/SecondaryButton';
-import { deals } from '../data/deals';
+import { getDealImage } from '../utils/dealImage';
 import { colors, fontSize, radius } from '../constants/theme';
 
 export default function ReservedScreen({ navigation, route }) {
-  const { dealId } = route.params;
-  const deal = deals.find((item) => item.id === dealId);
+  const { orderId } = route.params;
+  const [order, setOrder] = useState(null);
 
-  // simple order code for the demo
-  const orderCode = 'FS-10482';
+  useEffect(() => {
+    const unsubscribe = onSnapshot(doc(db, 'orders', orderId), (orderDoc) => {
+      if (orderDoc.exists()) {
+        setOrder(orderDoc.data());
+      }
+    });
+    return unsubscribe;
+  }, [orderId]);
+
+  if (!order) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  // the deal data is kept on the order
+  const deal = order;
+  const orderCode = order.code;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -25,7 +46,7 @@ export default function ReservedScreen({ navigation, route }) {
 
         <View style={styles.card}>
           <View style={styles.orderRow}>
-            <Image source={deal.thumbnail} style={styles.thumbnail} />
+            <Image source={getDealImage(deal)} style={styles.thumbnail} />
             <View>
               <Text style={styles.shop}>{deal.shop}</Text>
               <Text style={styles.muted}>1 × {deal.title}</Text>
@@ -66,6 +87,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  center: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   content: {
     padding: 16,

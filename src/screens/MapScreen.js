@@ -1,17 +1,47 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { deals } from '../data/deals';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { db } from '../config/firebase';
 import { user } from '../data/user';
+import { getDealImage } from '../utils/dealImage';
 import { colors, fontSize, radius } from '../constants/theme';
 
 // positions of the streets drawn on the map (in %)
 const roadsAcross = ['18%', '38%', '58%', '78%'];
 const roadsDown = ['22%', '48%', '74%'];
 
+// spots on the drawn map where deal pins are placed
+const pinSpots = [
+  { top: '30%', left: '14%' },
+  { top: '38%', left: '58%' },
+  { top: '58%', left: '36%' },
+  { top: '47%', left: '74%' },
+  { top: '22%', left: '40%' },
+  { top: '64%', left: '64%' },
+  { top: '50%', left: '6%' },
+  { top: '26%', left: '70%' },
+];
+
 export default function MapScreen({ navigation }) {
-  const [selected, setSelected] = useState(deals[0]);
+  const [deals, setDeals] = useState([]);
+  const [selectedId, setSelectedId] = useState(null);
+
+  useEffect(() => {
+    const dealsQuery = query(collection(db, 'deals'), where('status', '==', 'active'));
+    const unsubscribe = onSnapshot(dealsQuery, (snapshot) => {
+      const list = snapshot.docs
+        .map((item) => ({ id: item.id, ...item.data() }))
+        .filter((deal) => deal.bagsLeft > 0);
+      setDeals(list);
+    });
+    return unsubscribe;
+  }, []);
+
+  // only show as many pins as there are spots on the map
+  const shownDeals = deals.slice(0, pinSpots.length);
+  const selected = shownDeals.find((deal) => deal.id === selectedId) || shownDeals[0];
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -40,43 +70,47 @@ export default function MapScreen({ navigation }) {
           <View style={styles.userDotInner} />
         </View>
 
-        {deals.map((deal) => (
+        {shownDeals.map((deal, index) => (
           <TouchableOpacity
             key={deal.id}
-            style={[
-              styles.pin,
-              { top: deal.mapPosition.top, left: deal.mapPosition.left },
-              selected.id === deal.id && styles.pinSelected,
-            ]}
-            onPress={() => setSelected(deal)}
+            style={[styles.pin, pinSpots[index], selected.id === deal.id && styles.pinSelected]}
+            onPress={() => setSelectedId(deal.id)}
           >
             <Ionicons name="bag-handle-outline" size={16} color={colors.white} />
             <Text style={styles.pinText}>${deal.price.toFixed(2)}</Text>
           </TouchableOpacity>
         ))}
 
-        <View style={styles.card}>
-          <View style={styles.cardRow}>
-            <Image source={selected.thumbnail} style={styles.thumbnail} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.shop}>{selected.shop}</Text>
-              <Text style={styles.muted}>
-                ★ {selected.rating} · {selected.distance} · {selected.bagsLeft} bags left
-              </Text>
-              <View style={styles.priceRow}>
-                <Text style={styles.price}>${selected.price.toFixed(2)}</Text>
-                <Text style={styles.oldPrice}>${selected.originalPrice.toFixed(2)}</Text>
+        {!selected && (
+          <View style={styles.card}>
+            <Text style={styles.muted}>No deals nearby right now. Check back soon!</Text>
+          </View>
+        )}
+
+        {selected && (
+          <View style={styles.card}>
+            <View style={styles.cardRow}>
+              <Image source={getDealImage(selected)} style={styles.thumbnail} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.shop}>{selected.shop}</Text>
+                <Text style={styles.muted}>
+                  {selected.category} · {selected.bagsLeft} bags left
+                </Text>
+                <View style={styles.priceRow}>
+                  <Text style={styles.price}>${selected.price.toFixed(2)}</Text>
+                  <Text style={styles.oldPrice}>${selected.originalPrice.toFixed(2)}</Text>
+                </View>
               </View>
             </View>
-          </View>
 
-          <View style={styles.cardFooter}>
-            <Text style={styles.muted}>Today · {selected.pickupTime}</Text>
-            <TouchableOpacity onPress={() => navigation.navigate('DealDetail', { dealId: selected.id })}>
-              <Text style={styles.link}>View deal →</Text>
-            </TouchableOpacity>
+            <View style={styles.cardFooter}>
+              <Text style={styles.muted}>Today · {selected.pickupTime}</Text>
+              <TouchableOpacity onPress={() => navigation.navigate('DealDetail', { dealId: selected.id })}>
+                <Text style={styles.link}>View deal →</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        )}
       </View>
     </SafeAreaView>
   );

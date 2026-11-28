@@ -1,27 +1,108 @@
-import { useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, Image, ScrollView, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { collection, doc, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { auth, db } from '../config/firebase';
 import PrimaryButton from '../components/PrimaryButton';
-import { deals, getDiscount } from '../data/deals';
+import { getDiscount } from '../data/deals';
+import { getDealImage } from '../utils/dealImage';
+import { toggleFavorite } from '../utils/favorites';
 import { colors, fontSize, radius } from '../constants/theme';
 
 export default function DealDetailScreen({ navigation, route }) {
   const { dealId } = route.params;
-  const deal = deals.find((item) => item.id === dealId);
-  const [liked, setLiked] = useState(false);
+  const [deal, setDeal] = useState(null);
+  const [favorites, setFavorites] = useState([]);
+  const [reserving, setReserving] = useState(false);
+
+  useEffect(() => {
+    const stopDeal = onSnapshot(doc(db, 'deals', dealId), (dealDoc) => {
+      if (dealDoc.exists()) {
+        setDeal({ id: dealDoc.id, ...dealDoc.data() });
+      }
+    });
+    const stopUser = onSnapshot(doc(db, 'users', auth.currentUser.uid), (userDoc) => {
+      setFavorites(userDoc.data()?.favorites || []);
+    });
+    return () => {
+      stopDeal();
+      stopUser();
+    };
+  }, [dealId]);
+
+  const handleReserve = async () => {
+    setReserving(true);
+    const orderRef = doc(collection(db, 'orders'));
+    const code = 'FS-' + Math.floor(10000 + Math.random() * 90000);
+
+    try {
+      // take one bag and create the order at the same time
+      await runTransaction(db, async (transaction) => {
+        const dealRef = doc(db, 'deals', dealId);
+        const dealDoc = await transaction.get(dealRef);
+        const current = dealDoc.data();
+
+        if (!dealDoc.exists() || current.bagsLeft < 1 || current.status !== 'active') {
+          throw new Error('sold-out');
+        }
+
+        transaction.update(dealRef, { bagsLeft: current.bagsLeft - 1, sold: current.sold + 1 });
+        transaction.set(orderRef, {
+          code: code,
+          customerId: auth.currentUser.uid,
+          customerName: auth.currentUser.displayName || 'Customer',
+          partnerId: current.partnerId,
+          dealId: dealId,
+          shop: current.shop,
+          title: current.title,
+          category: current.category,
+          photo: current.photo || null,
+          price: current.price,
+          quantity: 1,
+          pickupTime: current.pickupTime,
+          address: current.address,
+          status: 'Reserved',
+          createdAt: serverTimestamp(),
+        });
+      });
+
+      navigation.navigate('Reserved', { orderId: orderRef.id });
+    } catch (error) {
+      if (error.message === 'sold-out') {
+        Alert.alert('Sold out', 'Sorry, this deal has no bags left.');
+      } else {
+        Alert.alert('Could not reserve', 'Please check your connection and try again.');
+      }
+    }
+    setReserving(false);
+  };
+
+  if (!deal) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <ActivityIndicator size="large" color={colors.primary} />
+      </View>
+    );
+  }
+
+  const liked = favorites.includes(deal.id);
+  const available = deal.status === 'active' && deal.bagsLeft > 0;
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.content}>
         <View>
-          <Image source={deal.largeImage} style={styles.image} />
+          <Image source={getDealImage(deal)} style={styles.image} />
 
           <TouchableOpacity style={[styles.circleButton, styles.backButton]} onPress={() => navigation.goBack()}>
             <Ionicons name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
 
-          <TouchableOpacity style={[styles.circleButton, styles.heartButton]} onPress={() => setLiked(!liked)}>
+          <TouchableOpacity
+            style={[styles.circleButton, styles.heartButton]}
+            onPress={() => toggleFavorite(deal.id, liked)}
+          >
             <Ionicons name={liked ? 'heart' : 'heart-outline'} size={24} color={colors.primary} />
           </TouchableOpacity>
 
@@ -36,21 +117,19 @@ export default function DealDetailScreen({ navigation, route }) {
         <Text style={styles.title}>{deal.title}</Text>
 
         <View style={styles.row}>
-          <Ionicons name="star-outline" size={18} color="#F08A3C" />
-          <Text style={styles.rating}>
-            {deal.rating} ({deal.reviews})
-          </Text>
-          <Text style={styles.muted}>
-            · {deal.distance} · {deal.category}
-          </Text>
+          <Ionicons name="pricetag-outline" size={18} color="#F08A3C" />
+          <Text style={styles.rating}>{deal.category}</Text>
+          <Text style={styles.muted}>· {deal.sold} rescued today</Text>
         </View>
 
-        <View style={[styles.row, { marginTop: 8 }]}>
-          <Ionicons name="location-outline" size={18} color={colors.primary} />
-          <Text style={styles.muted}>{deal.address}</Text>
-        </View>
+        {deal.address ? (
+          <View style={[styles.row, { marginTop: 8 }]}>
+            <Ionicons name="location-outline" size={18} color={colors.primary} />
+            <Text style={styles.muted}>{deal.address}</Text>
+          </View>
+        ) : null}
 
-        <Text style={styles.heading}>{deal.heading}</Text>
+        <Text style={styles.heading}>What's in the bag</Text>
         <Text style={styles.description}>{deal.description}</Text>
 
         <View style={styles.pickupBox}>
@@ -64,7 +143,9 @@ export default function DealDetailScreen({ navigation, route }) {
 
         <View style={styles.allergyRow}>
           <Ionicons name="information-circle-outline" size={20} color={colors.textMuted} />
-          <Text style={styles.allergyText}>{deal.allergens}</Text>
+          <Text style={styles.allergyText}>
+            Contents change every day. Ask the shop about specific allergies.
+          </Text>
         </View>
       </ScrollView>
 
@@ -77,11 +158,15 @@ export default function DealDetailScreen({ navigation, route }) {
           <Text style={styles.muted}>per surprise bag</Text>
         </View>
 
-        <PrimaryButton
-          title="Reserve"
-          style={styles.reserveButton}
-          onPress={() => navigation.navigate('Reserved', { dealId: deal.id })}
-        />
+        {reserving ? (
+          <ActivityIndicator size="large" color={colors.primary} style={styles.reserveButton} />
+        ) : (
+          <PrimaryButton
+            title={available ? 'Reserve' : 'Sold out'}
+            style={[styles.reserveButton, !available && styles.disabled]}
+            onPress={available ? handleReserve : null}
+          />
+        )}
       </View>
     </SafeAreaView>
   );
@@ -91,6 +176,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  center: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  disabled: {
+    backgroundColor: colors.textMuted,
   },
   content: {
     padding: 16,

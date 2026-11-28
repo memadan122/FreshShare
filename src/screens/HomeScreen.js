@@ -1,22 +1,51 @@
-import { useState } from 'react';
-import { View, Text, TextInput, ScrollView, TouchableOpacity, Alert, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, TextInput, ScrollView, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
 import DealCard from '../components/DealCard';
-import { deals, categories } from '../data/deals';
+import { categories } from '../data/deals';
 import { user } from '../data/user';
-import { auth } from '../config/firebase';
+import { auth, db } from '../config/firebase';
+import { toggleFavorite } from '../utils/favorites';
 import { colors, fontSize, radius } from '../constants/theme';
 
 export default function HomeScreen({ navigation }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
+  const [deals, setDeals] = useState([]);
+  const [favorites, setFavorites] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const fullName = auth.currentUser?.displayName || '';
   const firstName = fullName.split(' ')[0] || 'there';
 
+  useEffect(() => {
+    // live list of deals that are on sale
+    const dealsQuery = query(collection(db, 'deals'), where('status', '==', 'active'));
+    const stopDeals = onSnapshot(
+      dealsQuery,
+      (snapshot) => {
+        setDeals(snapshot.docs.map((item) => ({ id: item.id, ...item.data() })));
+        setLoading(false);
+      },
+      () => setLoading(false)
+    );
+
+    // the user's saved favorites
+    const stopUser = onSnapshot(doc(db, 'users', auth.currentUser.uid), (userDoc) => {
+      setFavorites(userDoc.data()?.favorites || []);
+    });
+
+    return () => {
+      stopDeals();
+      stopUser();
+    };
+  }, []);
+
   // filter deals by the selected chip and the search text
   const filteredDeals = deals.filter((deal) => {
+    if (deal.bagsLeft < 1) return false;
     const matchesCategory = category === 'All' || deal.category === category;
     const text = search.toLowerCase();
     const matchesSearch =
@@ -76,15 +105,19 @@ export default function HomeScreen({ navigation }) {
           <Text style={styles.count}>{filteredDeals.length} deals</Text>
         </View>
 
+        {loading && <ActivityIndicator size="large" color={colors.primary} />}
+
         {filteredDeals.map((deal) => (
           <DealCard
             key={deal.id}
             deal={deal}
+            liked={favorites.includes(deal.id)}
+            onToggleLike={() => toggleFavorite(deal.id, favorites.includes(deal.id))}
             onPress={() => navigation.navigate('DealDetail', { dealId: deal.id })}
           />
         ))}
 
-        {filteredDeals.length === 0 && (
+        {!loading && filteredDeals.length === 0 && (
           <Text style={styles.empty}>No deals found. Try another search or category.</Text>
         )}
       </ScrollView>
