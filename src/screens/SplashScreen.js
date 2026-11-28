@@ -3,7 +3,8 @@ import { View, Text, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '../config/firebase';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db } from '../config/firebase';
 import { colors, fontSize } from '../constants/theme';
 
 export default function SplashScreen({ navigation }) {
@@ -14,11 +15,22 @@ export default function SplashScreen({ navigation }) {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       unsubscribe();
 
-      timer = setTimeout(() => {
-        if (user) {
-          navigation.replace('Main');
-        } else {
+      timer = setTimeout(async () => {
+        if (!user) {
           navigation.replace('Onboarding');
+          return;
+        }
+
+        // send partners to the partner app and customers to the customer app
+        try {
+          const userDoc = await getDoc(doc(db, 'users', user.uid));
+          if (userDoc.exists() && userDoc.data().role === 'partner') {
+            navigation.replace('PartnerMain');
+          } else {
+            navigation.replace('Main');
+          }
+        } catch (error) {
+          navigation.replace('Login');
         }
       }, 2000);
     });

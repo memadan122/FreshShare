@@ -119,6 +119,13 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.muted}>Join your neighborhood in wasting less.</Text>
           </View>
         </View>
+
+        <View style={styles.signupRow}>
+          <Text style={styles.muted}>Restaurant partner? </Text>
+          <TouchableOpacity onPress={() => navigation.navigate('PartnerLogin')}>
+            <Text style={styles.link}>Partner login</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

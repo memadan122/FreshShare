@@ -9,6 +9,9 @@ import SettingsScreen from '../screens/SettingsScreen';
 import DealDetailScreen from '../screens/DealDetailScreen';
 import ReservedScreen from '../screens/ReservedScreen';
 import MainTabs from './MainTabs';
+import PartnerTabs from './PartnerTabs';
+import PartnerLoginScreen from '../screens/partner/PartnerLoginScreen';
+import PartnerRegisterScreen from '../screens/partner/PartnerRegisterScreen';
 import { colors } from '../constants/theme';
 
 const Stack = createNativeStackNavigator();
@@ -31,6 +34,11 @@ export default function AppNavigator() {
         <Stack.Screen name="Main" component={MainTabs} />
         <Stack.Screen name="DealDetail" component={DealDetailScreen} />
         <Stack.Screen name="Reserved" component={ReservedScreen} options={{ gestureEnabled: false }} />
+
+        {/* restaurant partner side */}
+        <Stack.Screen name="PartnerLogin" component={PartnerLoginScreen} />
+        <Stack.Screen name="PartnerRegister" component={PartnerRegisterScreen} />
+        <Stack.Screen name="PartnerMain" component={PartnerTabs} />
       </Stack.Navigator>
     </NavigationContainer>
   );
