@@ -22,7 +22,14 @@
     },
     "plugins": [
       "expo-font",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "FreshShare needs your photos so you can add a picture to your deal or profile.",
+          "cameraPermission": "FreshShare needs the camera so you can take a photo of your food bag or profile."
+        }
+      ]
     ]
   }
 }

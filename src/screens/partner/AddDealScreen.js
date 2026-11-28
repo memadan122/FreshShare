@@ -15,6 +15,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { addDoc, collection, doc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../../config/firebase';
 import PrimaryButton from '../../components/PrimaryButton';
+import PhotoViewer from '../../components/PhotoViewer';
+import { takePhoto, chooseFromGallery } from '../../utils/pickImage';
 import { colors, fontSize, radius } from '../../constants/theme';
 
 const pickupTimes = ['12:00–2:00 PM', '4:00–6:00 PM', '5:00–7:00 PM', '7:00–9:00 PM'];
@@ -36,6 +38,9 @@ export default function AddDealScreen({ navigation }) {
   const [quantity, setQuantity] = useState(5);
   const [pickupTime, setPickupTime] = useState('4:00–6:00 PM');
   const [saving, setSaving] = useState(false);
+  const [photo, setPhoto] = useState(null);
+  const [photoLoading, setPhotoLoading] = useState(false);
+  const [showPhoto, setShowPhoto] = useState(false);
 
   // load the partner's business details
   useEffect(() => {
@@ -45,6 +50,27 @@ export default function AddDealScreen({ navigation }) {
       }
     });
   }, []);
+
+  const getPhoto = async (fromCamera) => {
+    setPhotoLoading(true);
+    try {
+      const newPhoto = fromCamera ? await takePhoto() : await chooseFromGallery();
+      if (newPhoto) {
+        setPhoto(newPhoto);
+      }
+    } catch (error) {
+      Alert.alert('Photo error', 'Could not load the photo. Please try again.');
+    }
+    setPhotoLoading(false);
+  };
+
+  const changePhoto = () => {
+    Alert.alert('Deal photo', 'Add a photo of your surprise bag', [
+      { text: 'Take photo', onPress: () => getPhoto(true) },
+      { text: 'Choose from gallery', onPress: () => getPhoto(false) },
+      { text: 'Cancel', style: 'cancel' },
+    ]);
+  };
 
   const changeQuantity = (amount) => {
     const newQuantity = quantity + amount;
@@ -85,6 +111,7 @@ export default function AddDealScreen({ navigation }) {
         bagsLeft: quantity,
         sold: 0,
         pickupTime: pickupTime,
+        photo: photo,
         status: 'active',
         createdAt: serverTimestamp(),
       });
@@ -97,7 +124,8 @@ export default function AddDealScreen({ navigation }) {
     setSaving(false);
   };
 
-  const image = defaultImages[business?.businessType] || defaultImages.Bakery;
+  // show the partner's own photo, or a default one for their business type
+  const image = photo ? { uri: photo } : defaultImages[business?.businessType] || defaultImages.Bakery;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -109,7 +137,26 @@ export default function AddDealScreen({ navigation }) {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Image source={image} style={styles.image} />
+        <View>
+          <TouchableOpacity onPress={() => setShowPhoto(true)} activeOpacity={0.9}>
+            <Image source={image} style={styles.image} />
+          </TouchableOpacity>
+
+          {photoLoading && (
+            <View style={styles.photoLoading}>
+              <ActivityIndicator size="large" color={colors.white} />
+            </View>
+          )}
+
+          <TouchableOpacity style={styles.changePhoto} onPress={changePhoto}>
+            <Ionicons name="camera-outline" size={18} color={colors.primaryDark} />
+            <Text style={styles.changePhotoText}>{photo ? 'Change photo' : 'Add photo'}</Text>
+          </TouchableOpacity>
+        </View>
+
+        {photo && <Text style={styles.photoHint}>Tap the photo to view it full screen.</Text>}
+
+        <PhotoViewer visible={showPhoto} source={image} onClose={() => setShowPhoto(false)} />
 
         <Text style={styles.label}>Deal title</Text>
         <TextInput
@@ -216,9 +263,42 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
-    height: 140,
+    height: 180,
     borderRadius: radius.xl,
-    marginBottom: 16,
+    marginBottom: 8,
+  },
+  photoLoading: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 8,
+    borderRadius: radius.xl,
+    backgroundColor: 'rgba(0, 0, 0, 0.4)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  changePhoto: {
+    position: 'absolute',
+    right: 12,
+    bottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.white,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+  },
+  changePhotoText: {
+    fontSize: fontSize.small + 1,
+    fontWeight: '600',
+    color: colors.primaryDark,
+  },
+  photoHint: {
+    fontSize: fontSize.small,
+    color: colors.textMuted,
+    marginBottom: 8,
   },
   label: {
     fontSize: fontSize.label,
