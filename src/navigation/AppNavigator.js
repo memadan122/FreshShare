@@ -12,6 +12,7 @@ import MainTabs from './MainTabs';
 import PartnerTabs from './PartnerTabs';
 import PartnerLoginScreen from '../screens/partner/PartnerLoginScreen';
 import PartnerRegisterScreen from '../screens/partner/PartnerRegisterScreen';
+import AddDealScreen from '../screens/partner/AddDealScreen';
 import { colors } from '../constants/theme';
 
 const Stack = createNativeStackNavigator();
@@ -39,6 +40,7 @@ export default function AppNavigator() {
         <Stack.Screen name="PartnerLogin" component={PartnerLoginScreen} />
         <Stack.Screen name="PartnerRegister" component={PartnerRegisterScreen} />
         <Stack.Screen name="PartnerMain" component={PartnerTabs} />
+        <Stack.Screen name="AddDeal" component={AddDealScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

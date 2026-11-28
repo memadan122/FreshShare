@@ -1,0 +1,315 @@
+import { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  ActivityIndicator,
+  StyleSheet,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { addDoc, collection, doc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db } from '../../config/firebase';
+import PrimaryButton from '../../components/PrimaryButton';
+import { colors, fontSize, radius } from '../../constants/theme';
+
+const pickupTimes = ['12:00–2:00 PM', '4:00–6:00 PM', '5:00–7:00 PM', '7:00–9:00 PM'];
+
+// default photo for each type of business
+const defaultImages = {
+  Bakery: require('../../../assets/images/bread-bag.jpg'),
+  Restaurant: require('../../../assets/images/spice-bag.jpg'),
+  Café: require('../../../assets/images/bowl-bag.jpg'),
+  Grocery: require('../../../assets/images/bakery-bag.jpg'),
+};
+
+export default function AddDealScreen({ navigation }) {
+  const [business, setBusiness] = useState(null);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [originalPrice, setOriginalPrice] = useState('');
+  const [price, setPrice] = useState('');
+  const [quantity, setQuantity] = useState(5);
+  const [pickupTime, setPickupTime] = useState('4:00–6:00 PM');
+  const [saving, setSaving] = useState(false);
+
+  // load the partner's business details
+  useEffect(() => {
+    getDoc(doc(db, 'users', auth.currentUser.uid)).then((userDoc) => {
+      if (userDoc.exists()) {
+        setBusiness(userDoc.data());
+      }
+    });
+  }, []);
+
+  const changeQuantity = (amount) => {
+    const newQuantity = quantity + amount;
+    if (newQuantity >= 1 && newQuantity <= 50) {
+      setQuantity(newQuantity);
+    }
+  };
+
+  const handlePublish = async () => {
+    const original = parseFloat(originalPrice.replace('$', ''));
+    const discounted = parseFloat(price.replace('$', ''));
+
+    if (title.trim() === '' || description.trim() === '') {
+      Alert.alert('Missing details', 'Please add a title and description.');
+      return;
+    }
+    if (isNaN(original) || isNaN(discounted)) {
+      Alert.alert('Check prices', 'Please enter both prices as numbers, e.g. 15.00');
+      return;
+    }
+    if (discounted >= original) {
+      Alert.alert('Check prices', 'The discounted price must be lower than the original price.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await addDoc(collection(db, 'deals'), {
+        partnerId: auth.currentUser.uid,
+        shop: business?.name || auth.currentUser.displayName,
+        category: business?.businessType || 'Bakery',
+        address: business?.address || '',
+        title: title.trim(),
+        description: description.trim(),
+        originalPrice: original,
+        price: discounted,
+        quantity: quantity,
+        bagsLeft: quantity,
+        sold: 0,
+        pickupTime: pickupTime,
+        status: 'active',
+        createdAt: serverTimestamp(),
+      });
+
+      Alert.alert('Deal published', 'Your ' + quantity + ' bags are now live.');
+      navigation.goBack();
+    } catch (error) {
+      Alert.alert('Could not publish', 'Please check your connection and try again.');
+    }
+    setSaving(false);
+  };
+
+  const image = defaultImages[business?.businessType] || defaultImages.Bakery;
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Ionicons name="chevron-back" size={28} color={colors.text} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Add new deal</Text>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Image source={image} style={styles.image} />
+
+        <Text style={styles.label}>Deal title</Text>
+        <TextInput
+          style={styles.input}
+          value={title}
+          onChangeText={setTitle}
+          placeholder="e.g. Surprise Bread Bag"
+          placeholderTextColor={colors.textMuted}
+        />
+
+        <Text style={styles.label}>Description</Text>
+        <TextInput
+          style={[styles.input, styles.textArea]}
+          value={description}
+          onChangeText={setDescription}
+          placeholder="What's in the bag? Mention any allergens."
+          placeholderTextColor={colors.textMuted}
+          multiline
+        />
+
+        <View style={styles.priceRow}>
+          <View style={styles.priceBox}>
+            <Text style={styles.label}>Original price</Text>
+            <TextInput
+              style={styles.input}
+              value={originalPrice}
+              onChangeText={setOriginalPrice}
+              placeholder="$15.00"
+              placeholderTextColor={colors.textMuted}
+              keyboardType="decimal-pad"
+            />
+          </View>
+          <View style={styles.priceBox}>
+            <Text style={styles.label}>Discounted price</Text>
+            <TextInput
+              style={styles.input}
+              value={price}
+              onChangeText={setPrice}
+              placeholder="$4.99"
+              placeholderTextColor={colors.textMuted}
+              keyboardType="decimal-pad"
+            />
+          </View>
+        </View>
+
+        <Text style={styles.label}>Quantity available</Text>
+        <View style={styles.stepper}>
+          <TouchableOpacity style={styles.stepButton} onPress={() => changeQuantity(-1)}>
+            <Ionicons name="remove" size={22} color={colors.text} />
+          </TouchableOpacity>
+          <Text style={styles.stepText}>{quantity} bags</Text>
+          <TouchableOpacity style={[styles.stepButton, styles.stepPlus]} onPress={() => changeQuantity(1)}>
+            <Ionicons name="add" size={22} color={colors.primary} />
+          </TouchableOpacity>
+        </View>
+
+        <Text style={styles.label}>Pickup today</Text>
+        <View style={styles.chips}>
+          {pickupTimes.map((time) => (
+            <TouchableOpacity
+              key={time}
+              style={[styles.chip, pickupTime === time && styles.chipActive]}
+              onPress={() => setPickupTime(time)}
+            >
+              <Ionicons name="time-outline" size={16} color={pickupTime === time ? colors.white : colors.textMuted} />
+              <Text style={[styles.chipText, pickupTime === time && styles.chipTextActive]}>{time}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <Text style={styles.note}>Your deal will be visible to nearby food savers right away.</Text>
+
+        {saving ? (
+          <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />
+        ) : (
+          <PrimaryButton title="Publish deal" onPress={handlePublish} />
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  headerTitle: {
+    fontSize: 26,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  content: {
+    padding: 16,
+    paddingTop: 4,
+    paddingBottom: 32,
+  },
+  image: {
+    width: '100%',
+    height: 140,
+    borderRadius: radius.xl,
+    marginBottom: 16,
+  },
+  label: {
+    fontSize: fontSize.label,
+    fontWeight: '600',
+    color: colors.text,
+    marginBottom: 8,
+  },
+  input: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    paddingHorizontal: 16,
+    height: 54,
+    fontSize: fontSize.body,
+    color: colors.text,
+    marginBottom: 16,
+  },
+  textArea: {
+    height: 110,
+    paddingTop: 14,
+    textAlignVertical: 'top',
+  },
+  priceRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  priceBox: {
+    flex: 1,
+  },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: 8,
+    marginBottom: 16,
+  },
+  stepButton: {
+    width: 44,
+    height: 40,
+    borderRadius: radius.sm,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepPlus: {
+    backgroundColor: colors.primaryLight,
+  },
+  stepText: {
+    fontSize: fontSize.body,
+    color: colors.text,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginBottom: 12,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  chipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  chipText: {
+    fontSize: fontSize.small + 1,
+    color: colors.text,
+  },
+  chipTextActive: {
+    color: colors.white,
+    fontWeight: '600',
+  },
+  note: {
+    fontSize: fontSize.small,
+    color: colors.textMuted,
+    marginBottom: 14,
+  },
+  loader: {
+    height: 56,
+  },
+});
