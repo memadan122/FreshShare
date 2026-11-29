@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { collection, doc, onSnapshot, query, updateDoc, where } from 'firebase/firestore';
 import { auth, db } from '../../config/firebase';
 import PartnerDealCard from '../../components/PartnerDealCard';
-import { colors, fontSize, radius } from '../../constants/theme';
+import { colors, fontSize, radius, layout } from '../../constants/theme';
 
 export default function ManageDealsScreen({ navigation, route }) {
   const [deals, setDeals] = useState([]);
@@ -167,6 +167,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
     paddingTop: 8,
   },

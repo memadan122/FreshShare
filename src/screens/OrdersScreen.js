@@ -6,7 +6,7 @@ import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import PrimaryButton from '../components/PrimaryButton';
 import { getDealImage } from '../utils/dealImage';
-import { colors, fontSize, radius } from '../constants/theme';
+import { colors, fontSize, radius, layout } from '../constants/theme';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -171,6 +171,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
   },
   title: {

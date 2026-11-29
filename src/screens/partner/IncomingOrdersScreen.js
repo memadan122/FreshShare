@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { auth, db } from '../../config/firebase';
 import StatusBadge from '../../components/StatusBadge';
-import { colors, fontSize, radius } from '../../constants/theme';
+import { colors, fontSize, radius, layout } from '../../constants/theme';
 
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -137,6 +137,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
   },
   headerRow: {

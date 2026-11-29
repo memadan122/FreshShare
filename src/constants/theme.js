@@ -51,6 +51,13 @@ export const fontWeight = {
   bold: '700',
 };
 
-const theme = { colors, spacing, radius, fontSize, fontWeight };
+// content never gets wider than this, so tablets don't stretch everything
+export const layout = {
+  maxWidth: 640,
+  smallPhone: 360,
+  tablet: 768,
+};
+
+const theme = { colors, spacing, radius, fontSize, fontWeight, layout };
 
 export default theme;

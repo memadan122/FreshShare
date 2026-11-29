@@ -9,7 +9,7 @@ import { supportEmail } from '../../data/user';
 import { changeProfilePhoto } from '../../utils/profilePhoto';
 import PrimaryButton from '../../components/PrimaryButton';
 import PhotoViewer from '../../components/PhotoViewer';
-import { colors, fontSize, radius } from '../../constants/theme';
+import { colors, fontSize, radius, layout } from '../../constants/theme';
 
 export default function PartnerProfileScreen({ navigation }) {
   const [business, setBusiness] = useState({});
@@ -149,6 +149,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
   },
   title: {

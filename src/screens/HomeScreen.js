@@ -8,9 +8,11 @@ import { categories } from '../data/deals';
 import { user } from '../data/user';
 import { auth, db } from '../config/firebase';
 import { toggleFavorite } from '../utils/favorites';
-import { colors, fontSize, radius } from '../constants/theme';
+import useResponsive from '../utils/useResponsive';
+import { colors, fontSize, radius, layout } from '../constants/theme';
 
 export default function HomeScreen({ navigation }) {
+  const { isTablet } = useResponsive();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [deals, setDeals] = useState([]);
@@ -55,7 +57,7 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, isTablet && styles.contentWide]}>
         <View style={styles.header}>
           <View>
             <View style={styles.greetingRow}>
@@ -107,15 +109,19 @@ export default function HomeScreen({ navigation }) {
 
         {loading && <ActivityIndicator size="large" color={colors.primary} />}
 
-        {filteredDeals.map((deal) => (
-          <DealCard
-            key={deal.id}
-            deal={deal}
-            liked={favorites.includes(deal.id)}
-            onToggleLike={() => toggleFavorite(deal.id, favorites.includes(deal.id))}
-            onPress={() => navigation.navigate('DealDetail', { dealId: deal.id })}
-          />
-        ))}
+        {/* one column on phones, two columns on tablets */}
+        <View style={isTablet && styles.grid}>
+          {filteredDeals.map((deal) => (
+            <View key={deal.id} style={isTablet && styles.gridItem}>
+              <DealCard
+                deal={deal}
+                liked={favorites.includes(deal.id)}
+                onToggleLike={() => toggleFavorite(deal.id, favorites.includes(deal.id))}
+                onPress={() => navigation.navigate('DealDetail', { dealId: deal.id })}
+              />
+            </View>
+          ))}
+        </View>
 
         {!loading && filteredDeals.length === 0 && (
           <Text style={styles.empty}>No deals found. Try another search or category.</Text>
@@ -131,7 +137,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
+  },
+  contentWide: {
+    maxWidth: 1000,
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  gridItem: {
+    width: '48.5%',
   },
   header: {
     flexDirection: 'row',

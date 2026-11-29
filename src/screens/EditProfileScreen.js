@@ -7,7 +7,7 @@ import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import InputField from '../components/InputField';
 import PrimaryButton from '../components/PrimaryButton';
-import { colors } from '../constants/theme';
+import { colors, layout } from '../constants/theme';
 
 // used by both customers and restaurant partners
 export default function EditProfileScreen({ navigation }) {
@@ -129,6 +129,9 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
   },
   readOnly: {

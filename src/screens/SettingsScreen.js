@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
-import { colors, fontSize, radius } from '../constants/theme';
+import { colors, fontSize, radius, layout } from '../constants/theme';
 
 const defaultSettings = {
   pickupReminders: true,
@@ -127,6 +127,9 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
     paddingTop: 4,
   },

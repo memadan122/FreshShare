@@ -10,7 +10,7 @@ import Logo from '../components/Logo';
 import InputField from '../components/InputField';
 import PrimaryButton from '../components/PrimaryButton';
 import SecondaryButton from '../components/SecondaryButton';
-import { colors, fontSize, radius } from '../constants/theme';
+import { colors, fontSize, radius, layout } from '../constants/theme';
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
@@ -137,6 +137,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
     paddingTop: 24,
   },

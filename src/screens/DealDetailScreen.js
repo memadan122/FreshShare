@@ -8,7 +8,7 @@ import PrimaryButton from '../components/PrimaryButton';
 import { getDiscount } from '../data/deals';
 import { getDealImage } from '../utils/dealImage';
 import { toggleFavorite } from '../utils/favorites';
-import { colors, fontSize, radius } from '../constants/theme';
+import { colors, fontSize, radius, layout } from '../constants/theme';
 
 export default function DealDetailScreen({ navigation, route }) {
   const { dealId } = route.params;
@@ -186,6 +186,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.textMuted,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
     paddingBottom: 32,
   },

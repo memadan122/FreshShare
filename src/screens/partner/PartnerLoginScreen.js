@@ -8,7 +8,7 @@ import { getAuthErrorMessage } from '../../utils/authErrors';
 import Logo from '../../components/Logo';
 import InputField from '../../components/InputField';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors, fontSize, radius } from '../../constants/theme';
+import { colors, fontSize, radius, layout } from '../../constants/theme';
 
 export default function PartnerLoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
@@ -121,6 +121,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
     paddingTop: 24,
   },

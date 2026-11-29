@@ -8,7 +8,7 @@ import { auth, db } from '../../config/firebase';
 import { getAuthErrorMessage } from '../../utils/authErrors';
 import InputField from '../../components/InputField';
 import PrimaryButton from '../../components/PrimaryButton';
-import { colors, fontSize, radius } from '../../constants/theme';
+import { colors, fontSize, radius, layout } from '../../constants/theme';
 
 const businessTypes = ['Bakery', 'Restaurant', 'Café', 'Grocery'];
 
@@ -126,6 +126,9 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
     paddingTop: 4,
     paddingBottom: 32,

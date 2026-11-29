@@ -8,7 +8,7 @@ import { auth, db } from '../config/firebase';
 import { supportEmail } from '../data/user';
 import { changeProfilePhoto } from '../utils/profilePhoto';
 import PhotoViewer from '../components/PhotoViewer';
-import { colors, fontSize, radius } from '../constants/theme';
+import { colors, fontSize, radius, layout } from '../constants/theme';
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -135,15 +135,15 @@ export default function ProfileScreen({ navigation }) {
 
           <View style={styles.statsRow}>
             <View>
-              <Text style={styles.statNumber}>{bags * MEALS_PER_BAG}</Text>
+              <Text style={styles.statNumber} numberOfLines={1} adjustsFontSizeToFit>{bags * MEALS_PER_BAG}</Text>
               <Text style={styles.statLabel}>meals saved</Text>
             </View>
             <View>
-              <Text style={styles.statNumber}>${Math.round(moneySaved)}</Text>
+              <Text style={styles.statNumber} numberOfLines={1} adjustsFontSizeToFit>${Math.round(moneySaved)}</Text>
               <Text style={styles.statLabel}>money saved</Text>
             </View>
             <View>
-              <Text style={styles.statNumber}>{Math.round(bags * CO2_PER_BAG)} kg</Text>
+              <Text style={styles.statNumber} numberOfLines={1} adjustsFontSizeToFit>{Math.round(bags * CO2_PER_BAG)} kg</Text>
               <Text style={styles.statLabel}>CO₂ avoided</Text>
             </View>
           </View>
@@ -186,6 +186,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
   },
   title: {

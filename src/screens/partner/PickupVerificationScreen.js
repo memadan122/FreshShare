@@ -7,7 +7,7 @@ import { db } from '../../config/firebase';
 import PrimaryButton from '../../components/PrimaryButton';
 import SecondaryButton from '../../components/SecondaryButton';
 import { getDealImage } from '../../utils/dealImage';
-import { colors, fontSize, radius } from '../../constants/theme';
+import { colors, fontSize, radius, layout } from '../../constants/theme';
 
 export default function PickupVerificationScreen({ navigation, route }) {
   const { orderId } = route.params;
@@ -144,6 +144,9 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
     alignItems: 'center',
   },

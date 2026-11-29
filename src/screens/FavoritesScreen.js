@@ -6,7 +6,7 @@ import { collection, doc, onSnapshot } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import { getDealImage } from '../utils/dealImage';
 import { toggleFavorite } from '../utils/favorites';
-import { colors, fontSize, radius } from '../constants/theme';
+import { colors, fontSize, radius, layout } from '../constants/theme';
 
 export default function FavoritesScreen({ navigation }) {
   const [favoriteIds, setFavoriteIds] = useState([]);
@@ -99,6 +99,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
   },
   title: {

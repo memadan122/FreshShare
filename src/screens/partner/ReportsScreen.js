@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { auth, db } from '../../config/firebase';
 import { getDealImage } from '../../utils/dealImage';
-import { colors, fontSize, radius } from '../../constants/theme';
+import { colors, fontSize, radius, layout } from '../../constants/theme';
 
 const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -148,12 +148,12 @@ export default function ReportsScreen() {
             <View style={styles.statsRow}>
               <View style={styles.statCard}>
                 <Text style={styles.muted}>Total revenue</Text>
-                <Text style={styles.statNumber}>${revenue.toFixed(2)}</Text>
+                <Text style={styles.statNumber} numberOfLines={1} adjustsFontSizeToFit>${revenue.toFixed(2)}</Text>
                 <Text style={styles.small}>{totalBags} bags this week</Text>
               </View>
               <View style={styles.statCard}>
                 <Text style={styles.muted}>Meals saved</Text>
-                <Text style={styles.statNumber}>{totalBags * MEALS_PER_BAG}</Text>
+                <Text style={styles.statNumber} numberOfLines={1} adjustsFontSizeToFit>{totalBags * MEALS_PER_BAG}</Text>
                 <Text style={styles.small}>Estimated: {MEALS_PER_BAG} meals per bag</Text>
               </View>
             </View>
@@ -196,6 +196,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
   },
   title: {
@@ -268,7 +271,8 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   bar: {
-    width: 26,
+    width: '60%',
+    maxWidth: 32,
     borderTopLeftRadius: 6,
     borderTopRightRadius: 6,
     backgroundColor: '#B9DEC5',

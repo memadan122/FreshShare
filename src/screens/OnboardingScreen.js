@@ -3,7 +3,7 @@ import { View, Text, Image, FlatList, TouchableOpacity, StyleSheet, useWindowDim
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Logo from '../components/Logo';
 import PrimaryButton from '../components/PrimaryButton';
-import { colors, fontSize, radius } from '../constants/theme';
+import { colors, fontSize, radius, layout } from '../constants/theme';
 
 const slides = [
   {
@@ -36,8 +36,12 @@ const slides = [
 ];
 
 export default function OnboardingScreen({ navigation }) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [index, setIndex] = useState(0);
+
+  // smaller picture on short screens, so the button still fits
+  const imageHeight = Math.min(height * 0.38, 360);
+  const titleSize = width < layout.smallPhone ? 26 : 30;
   const listRef = useRef(null);
 
   const goToLogin = () => navigation.replace('Login');
@@ -58,18 +62,20 @@ export default function OnboardingScreen({ navigation }) {
 
   const renderSlide = ({ item }) => (
     <View style={{ width, paddingHorizontal: 16 }}>
-      <View>
-        <Image source={item.image} style={styles.image} />
-        <View style={[styles.caption, !item.green && styles.captionOrange]}>
-          <Text style={[styles.captionText, !item.green && styles.captionTextOrange]}>
-            {item.caption}
-          </Text>
+      <View style={styles.slideInner}>
+        <View>
+          <Image source={item.image} style={[styles.image, { height: imageHeight }]} />
+          <View style={[styles.caption, !item.green && styles.captionOrange]}>
+            <Text style={[styles.captionText, !item.green && styles.captionTextOrange]}>
+              {item.caption}
+            </Text>
+          </View>
         </View>
-      </View>
 
-      <Text style={styles.eyebrow}>{item.eyebrow}</Text>
-      <Text style={styles.title}>{item.title}</Text>
-      <Text style={styles.text}>{item.text}</Text>
+        <Text style={styles.eyebrow}>{item.eyebrow}</Text>
+        <Text style={[styles.title, { fontSize: titleSize }]}>{item.title}</Text>
+        <Text style={styles.text}>{item.text}</Text>
+      </View>
     </View>
   );
 
@@ -124,6 +130,11 @@ const styles = StyleSheet.create({
     fontSize: fontSize.body,
     fontWeight: '600',
     color: colors.textMuted,
+  },
+  slideInner: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
   },
   image: {
     width: '100%',
@@ -187,6 +198,9 @@ const styles = StyleSheet.create({
   },
   footer: {
     flex: 1,
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     justifyContent: 'flex-end',
     paddingHorizontal: 16,
     paddingBottom: 16,

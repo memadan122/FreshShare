@@ -8,7 +8,7 @@ import { getAuthErrorMessage } from '../utils/authErrors';
 import Logo from '../components/Logo';
 import InputField from '../components/InputField';
 import PrimaryButton from '../components/PrimaryButton';
-import { colors, fontSize } from '../constants/theme';
+import { colors, fontSize, layout } from '../constants/theme';
 
 export default function SignUpScreen({ navigation }) {
   const [name, setName] = useState('');
@@ -96,6 +96,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
     paddingTop: 24,
   },

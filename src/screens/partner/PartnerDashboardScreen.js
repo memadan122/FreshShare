@@ -6,7 +6,7 @@ import { collection, doc, getDoc, onSnapshot, query, where } from 'firebase/fire
 import { auth, db } from '../../config/firebase';
 import PrimaryButton from '../../components/PrimaryButton';
 import PartnerDealCard from '../../components/PartnerDealCard';
-import { colors, fontSize, radius } from '../../constants/theme';
+import { colors, fontSize, radius, layout } from '../../constants/theme';
 
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -87,17 +87,17 @@ export default function PartnerDashboardScreen({ navigation }) {
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
             <Ionicons name="bag-handle-outline" size={24} color={colors.primary} />
-            <Text style={styles.statNumber}>{bagsSold}</Text>
+            <Text style={styles.statNumber} numberOfLines={1} adjustsFontSizeToFit>{bagsSold}</Text>
             <Text style={styles.muted}>Bags sold</Text>
           </View>
           <View style={styles.statCard}>
             <Ionicons name="wallet-outline" size={24} color={colors.primary} />
-            <Text style={styles.statNumber}>${revenue.toFixed(2)}</Text>
+            <Text style={styles.statNumber} numberOfLines={1} adjustsFontSizeToFit>${revenue.toFixed(2)}</Text>
             <Text style={styles.muted}>Revenue</Text>
           </View>
           <View style={styles.statCard}>
             <Ionicons name="leaf-outline" size={24} color={colors.primary} />
-            <Text style={styles.statNumber}>{foodSaved} kg</Text>
+            <Text style={styles.statNumber} numberOfLines={1} adjustsFontSizeToFit>{foodSaved} kg</Text>
             <Text style={styles.muted}>Food saved</Text>
           </View>
         </View>
@@ -139,6 +139,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
   },
   header: {

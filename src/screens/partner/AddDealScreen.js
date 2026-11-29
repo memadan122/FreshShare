@@ -18,7 +18,7 @@ import PrimaryButton from '../../components/PrimaryButton';
 import PhotoViewer from '../../components/PhotoViewer';
 import { takePhoto, chooseFromGallery } from '../../utils/pickImage';
 import { getDealImage } from '../../utils/dealImage';
-import { colors, fontSize, radius } from '../../constants/theme';
+import { colors, fontSize, radius, layout } from '../../constants/theme';
 
 const pickupTimes = ['12:00–2:00 PM', '4:00–6:00 PM', '5:00–7:00 PM', '7:00–9:00 PM'];
 
@@ -294,6 +294,9 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   content: {
+    width: '100%',
+    maxWidth: layout.maxWidth,
+    alignSelf: 'center',
     padding: 16,
     paddingTop: 4,
     paddingBottom: 32,
