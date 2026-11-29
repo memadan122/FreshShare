@@ -119,10 +119,17 @@ export default function OrderDetailsScreen({ navigation, route }) {
               </View>
             </View>
 
+            <PrimaryButton
+              title="Scan QR code"
+              icon="scan-outline"
+              onPress={() => navigation.navigate('ScanCode', { orderId: order.id })}
+              style={styles.button}
+            />
             {order.status === 'Reserved' && (
-              <PrimaryButton
+              <SecondaryButton
                 title="Mark as ready"
                 icon="bag-check-outline"
+                textColor={colors.primaryDark}
                 onPress={() => updateStatus('Ready')}
                 style={styles.button}
               />

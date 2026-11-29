@@ -14,6 +14,8 @@ import PartnerLoginScreen from '../screens/partner/PartnerLoginScreen';
 import PartnerRegisterScreen from '../screens/partner/PartnerRegisterScreen';
 import AddDealScreen from '../screens/partner/AddDealScreen';
 import OrderDetailsScreen from '../screens/partner/OrderDetailsScreen';
+import ScanCodeScreen from '../screens/partner/ScanCodeScreen';
+import PickupVerificationScreen from '../screens/partner/PickupVerificationScreen';
 import { colors } from '../constants/theme';
 
 const Stack = createNativeStackNavigator();
@@ -43,6 +45,8 @@ export default function AppNavigator() {
         <Stack.Screen name="PartnerMain" component={PartnerTabs} />
         <Stack.Screen name="AddDeal" component={AddDealScreen} />
         <Stack.Screen name="OrderDetails" component={OrderDetailsScreen} />
+        <Stack.Screen name="ScanCode" component={ScanCodeScreen} />
+        <Stack.Screen name="PickupVerification" component={PickupVerificationScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

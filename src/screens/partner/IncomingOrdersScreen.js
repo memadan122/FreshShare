@@ -48,8 +48,15 @@ export default function IncomingOrdersScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Incoming orders</Text>
-        <Text style={styles.subtitle}>Today's pickups · {dateText}</Text>
+        <View style={styles.headerRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title}>Incoming orders</Text>
+            <Text style={styles.subtitle}>Today's pickups · {dateText}</Text>
+          </View>
+          <TouchableOpacity style={styles.scanButton} onPress={() => navigation.navigate('ScanCode')}>
+            <Ionicons name="scan-outline" size={26} color={colors.text} />
+          </TouchableOpacity>
+        </View>
 
         <View style={styles.counts}>
           <View style={styles.countItem}>
@@ -131,6 +138,18 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  scanButton: {
+    width: 52,
+    height: 52,
+    borderRadius: radius.lg,
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   title: {
     marginTop: 8,

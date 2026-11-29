@@ -3,6 +3,7 @@ import { View, Text, Image, ScrollView, ActivityIndicator, StyleSheet } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { doc, onSnapshot } from 'firebase/firestore';
+import QRCode from 'react-native-qrcode-svg';
 import { db } from '../config/firebase';
 import PrimaryButton from '../components/PrimaryButton';
 import SecondaryButton from '../components/SecondaryButton';
@@ -57,7 +58,8 @@ export default function ReservedScreen({ navigation, route }) {
           <View style={styles.divider} />
 
           <View style={styles.qrBox}>
-            <Ionicons name="qr-code" size={170} color={colors.text} />
+            {/* the partner scans this to verify the order */}
+            <QRCode value={'freshshare:' + orderId} size={170} color={colors.text} backgroundColor={colors.card} />
             <Text style={styles.code}>{orderCode}</Text>
             <Text style={styles.muted}>Show this code at the counter</Text>
           </View>
