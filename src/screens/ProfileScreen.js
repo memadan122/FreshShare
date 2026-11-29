@@ -1,16 +1,53 @@
-import { View, Text, ScrollView, TouchableOpacity, Alert, Linking, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, Text, Image, ScrollView, TouchableOpacity, Alert, Linking, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { signOut } from 'firebase/auth';
-import { auth } from '../config/firebase';
-import { user, supportEmail } from '../data/user';
+import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
+import { auth, db } from '../config/firebase';
+import { supportEmail } from '../data/user';
+import { changeProfilePhoto } from '../utils/profilePhoto';
+import PhotoViewer from '../components/PhotoViewer';
 import { colors, fontSize, radius } from '../constants/theme';
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+// rough estimates for the impact card
+const MEALS_PER_BAG = 2;
+const CO2_PER_BAG = 2.5;
+
 export default function ProfileScreen({ navigation }) {
+  const [profile, setProfile] = useState({});
+  const [orders, setOrders] = useState([]);
+  const [showPhoto, setShowPhoto] = useState(false);
+
+  useEffect(() => {
+    const uid = auth.currentUser.uid;
+    const stopUser = onSnapshot(doc(db, 'users', uid), (userDoc) => {
+      setProfile(userDoc.data() || {});
+    });
+    const ordersQuery = query(collection(db, 'orders'), where('customerId', '==', uid));
+    const stopOrders = onSnapshot(ordersQuery, (snapshot) => {
+      setOrders(snapshot.docs.map((item) => item.data()));
+    });
+    return () => {
+      stopUser();
+      stopOrders();
+    };
+  }, []);
+
+  // work out the impact from the customer's orders
+  let bags = 0;
+  let moneySaved = 0;
+  orders.forEach((order) => {
+    bags += order.quantity;
+    if (order.originalPrice) {
+      moneySaved += (order.originalPrice - order.price) * order.quantity;
+    }
+  });
+
   const currentUser = auth.currentUser;
-  const name = currentUser?.displayName || 'Food saver';
+  const name = profile.name || currentUser?.displayName || 'Food saver';
   const email = currentUser?.email || '';
 
   // e.g. "Madan Bastakoti" -> "MB"
@@ -53,7 +90,7 @@ export default function ProfileScreen({ navigation }) {
   };
 
   const menu = [
-    { title: 'Account details', icon: 'person-outline', onPress: comingSoon },
+    { title: 'Account details', icon: 'person-outline', onPress: () => navigation.navigate('EditProfile') },
     { title: 'Payment methods', icon: 'card-outline', onPress: comingSoon },
     { title: 'Settings', icon: 'settings-outline', onPress: () => navigation.navigate('Settings') },
     { title: 'Help & support', icon: 'help-circle-outline', onPress: contactSupport },
@@ -65,13 +102,28 @@ export default function ProfileScreen({ navigation }) {
         <Text style={styles.title}>Your profile</Text>
 
         <View style={styles.userRow}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initials}</Text>
-          </View>
+          <TouchableOpacity
+            onPress={() => (profile.photo ? setShowPhoto(true) : changeProfilePhoto(false))}
+            onLongPress={() => changeProfilePhoto(!!profile.photo)}
+          >
+            {profile.photo ? (
+              <Image source={{ uri: profile.photo }} style={styles.avatar} />
+            ) : (
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{initials}</Text>
+              </View>
+            )}
+            <View style={styles.cameraIcon}>
+              <Ionicons name="camera" size={14} color={colors.white} />
+            </View>
+          </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{name}</Text>
             <Text style={styles.email}>{email}</Text>
             {memberSince !== '' && <Text style={styles.since}>Food saver since {memberSince}</Text>}
+            <TouchableOpacity onPress={() => changeProfilePhoto(!!profile.photo)}>
+              <Text style={styles.photoLink}>{profile.photo ? 'Change photo' : 'Add a photo'}</Text>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -83,15 +135,15 @@ export default function ProfileScreen({ navigation }) {
 
           <View style={styles.statsRow}>
             <View>
-              <Text style={styles.statNumber}>{user.stats.mealsSaved}</Text>
+              <Text style={styles.statNumber}>{bags * MEALS_PER_BAG}</Text>
               <Text style={styles.statLabel}>meals saved</Text>
             </View>
             <View>
-              <Text style={styles.statNumber}>{user.stats.moneySaved}</Text>
+              <Text style={styles.statNumber}>${Math.round(moneySaved)}</Text>
               <Text style={styles.statLabel}>money saved</Text>
             </View>
             <View>
-              <Text style={styles.statNumber}>{user.stats.co2Avoided}</Text>
+              <Text style={styles.statNumber}>{Math.round(bags * CO2_PER_BAG)} kg</Text>
               <Text style={styles.statLabel}>CO₂ avoided</Text>
             </View>
           </View>
@@ -118,6 +170,12 @@ export default function ProfileScreen({ navigation }) {
           <Text style={styles.logoutText}>Log out</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      <PhotoViewer
+        visible={showPhoto}
+        source={profile.photo ? { uri: profile.photo } : null}
+        onClose={() => setShowPhoto(false)}
+      />
     </SafeAreaView>
   );
 }
@@ -149,6 +207,25 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accentLight,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  cameraIcon: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  photoLink: {
+    fontSize: fontSize.small + 1,
+    fontWeight: '600',
+    color: colors.primary,
+    marginTop: 6,
   },
   avatarText: {
     fontSize: 24,

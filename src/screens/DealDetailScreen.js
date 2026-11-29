@@ -59,6 +59,7 @@ export default function DealDetailScreen({ navigation, route }) {
           category: current.category,
           photo: current.photo || null,
           price: current.price,
+          originalPrice: current.originalPrice,
           quantity: 1,
           pickupTime: current.pickupTime,
           address: current.address,

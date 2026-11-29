@@ -6,6 +6,7 @@ import OnboardingScreen from '../screens/OnboardingScreen';
 import LoginScreen from '../screens/LoginScreen';
 import SignUpScreen from '../screens/SignUpScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import EditProfileScreen from '../screens/EditProfileScreen';
 import DealDetailScreen from '../screens/DealDetailScreen';
 import ReservedScreen from '../screens/ReservedScreen';
 import MainTabs from './MainTabs';
@@ -35,6 +36,7 @@ export default function AppNavigator() {
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="SignUp" component={SignUpScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="EditProfile" component={EditProfileScreen} />
         <Stack.Screen name="Main" component={MainTabs} />
         <Stack.Screen name="DealDetail" component={DealDetailScreen} />
         <Stack.Screen name="Reserved" component={ReservedScreen} options={{ gestureEnabled: false }} />
