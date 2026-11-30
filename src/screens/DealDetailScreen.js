@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { collection, doc, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
 import PrimaryButton from '../components/PrimaryButton';
+import HeartButton from '../components/HeartButton';
 import { getDiscount } from '../data/deals';
 import { getDealImage } from '../utils/dealImage';
 import { toggleFavorite } from '../utils/favorites';
@@ -100,12 +101,12 @@ export default function DealDetailScreen({ navigation, route }) {
             <Ionicons name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
 
-          <TouchableOpacity
+          <HeartButton
             style={[styles.circleButton, styles.heartButton]}
+            liked={liked}
+            size={24}
             onPress={() => toggleFavorite(deal.id, liked)}
-          >
-            <Ionicons name={liked ? 'heart' : 'heart-outline'} size={24} color={colors.primary} />
-          </TouchableOpacity>
+          />
 
           <View style={styles.badge}>
             <Text style={styles.badgeText}>

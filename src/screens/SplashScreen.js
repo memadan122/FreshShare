@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { View, Text, Animated, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -8,6 +8,17 @@ import { auth, db } from '../config/firebase';
 import { colors, fontSize } from '../constants/theme';
 
 export default function SplashScreen({ navigation }) {
+  const logoScale = useRef(new Animated.Value(0.6)).current;
+  const fade = useRef(new Animated.Value(0)).current;
+
+  // logo grows in, then the text fades in
+  useEffect(() => {
+    Animated.sequence([
+      Animated.spring(logoScale, { toValue: 1, friction: 5, useNativeDriver: true }),
+      Animated.timing(fade, { toValue: 1, duration: 500, useNativeDriver: true }),
+    ]).start();
+  }, []);
+
   useEffect(() => {
     let timer;
 
@@ -46,17 +57,19 @@ export default function SplashScreen({ navigation }) {
       <StatusBar style="light" />
 
       <View style={styles.center}>
-        <View style={styles.logoBox}>
+        <Animated.View style={[styles.logoBox, { transform: [{ scale: logoScale }] }]}>
           <Ionicons name="leaf-outline" size={56} color={colors.primary} />
-        </View>
-        <Text style={styles.title}>FreshShare</Text>
-        <Text style={styles.tagline}>Save food. Save money.</Text>
+        </Animated.View>
+        <Animated.View style={{ opacity: fade, alignItems: 'center' }}>
+          <Text style={styles.title}>FreshShare</Text>
+          <Text style={styles.tagline}>Save food. Save money.</Text>
+        </Animated.View>
       </View>
 
-      <View style={styles.footer}>
+      <Animated.View style={[styles.footer, { opacity: fade }]}>
         <Ionicons name="leaf-outline" size={16} color={colors.white} />
         <Text style={styles.footerText}>Good food deserves a second chance.</Text>
-      </View>
+      </Animated.View>
     </View>
   );
 }

@@ -29,26 +29,36 @@ export default function AppNavigator() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.background },
+          // new screens slide in from the right
+          animation: 'slide_from_right',
         }}
       >
         <Stack.Screen name="Splash" component={SplashScreen} />
-        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ animation: 'fade' }} />
+        <Stack.Screen name="Login" component={LoginScreen} options={{ animation: 'fade' }} />
         <Stack.Screen name="SignUp" component={SignUpScreen} />
         <Stack.Screen name="Settings" component={SettingsScreen} />
         <Stack.Screen name="EditProfile" component={EditProfileScreen} />
-        <Stack.Screen name="Main" component={MainTabs} />
+        <Stack.Screen name="Main" component={MainTabs} options={{ animation: 'fade' }} />
         <Stack.Screen name="DealDetail" component={DealDetailScreen} />
-        <Stack.Screen name="Reserved" component={ReservedScreen} options={{ gestureEnabled: false }} />
+        <Stack.Screen
+          name="Reserved"
+          component={ReservedScreen}
+          options={{ gestureEnabled: false, animation: 'fade_from_bottom' }}
+        />
 
         {/* restaurant partner side */}
         <Stack.Screen name="PartnerLogin" component={PartnerLoginScreen} />
         <Stack.Screen name="PartnerRegister" component={PartnerRegisterScreen} />
-        <Stack.Screen name="PartnerMain" component={PartnerTabs} />
-        <Stack.Screen name="AddDeal" component={AddDealScreen} />
+        <Stack.Screen name="PartnerMain" component={PartnerTabs} options={{ animation: 'fade' }} />
+        <Stack.Screen name="AddDeal" component={AddDealScreen} options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="OrderDetails" component={OrderDetailsScreen} />
-        <Stack.Screen name="ScanCode" component={ScanCodeScreen} />
-        <Stack.Screen name="PickupVerification" component={PickupVerificationScreen} />
+        <Stack.Screen name="ScanCode" component={ScanCodeScreen} options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen
+          name="PickupVerification"
+          component={PickupVerificationScreen}
+          options={{ animation: 'fade_from_bottom' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

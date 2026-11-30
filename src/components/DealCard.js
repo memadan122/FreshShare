@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, fontSize, radius } from '../constants/theme';
 import { getDiscount } from '../data/deals';
 import { getDealImage } from '../utils/dealImage';
+import HeartButton from './HeartButton';
 
 export default function DealCard({ deal, onPress, liked, onToggleLike }) {
   return (
@@ -14,9 +15,7 @@ export default function DealCard({ deal, onPress, liked, onToggleLike }) {
           <Text style={styles.badgeText}>{getDiscount(deal)}% off</Text>
         </View>
 
-        <TouchableOpacity style={styles.heart} onPress={onToggleLike}>
-          <Ionicons name={liked ? 'heart' : 'heart-outline'} size={22} color={colors.primary} />
-        </TouchableOpacity>
+        <HeartButton style={styles.heart} liked={liked} onPress={onToggleLike} />
       </View>
 
       <View style={styles.info}>

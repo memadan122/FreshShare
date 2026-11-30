@@ -6,6 +6,7 @@ import { doc, onSnapshot, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { db } from '../../config/firebase';
 import PrimaryButton from '../../components/PrimaryButton';
 import SecondaryButton from '../../components/SecondaryButton';
+import SuccessTick from '../../components/SuccessTick';
 import { getDealImage } from '../../utils/dealImage';
 import { colors, fontSize, radius, layout } from '../../constants/theme';
 
@@ -58,9 +59,7 @@ export default function PickupVerificationScreen({ navigation, route }) {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.tickCircle}>
-          <Ionicons name="checkmark" size={48} color={colors.primary} />
-        </View>
+        <SuccessTick />
 
         <Text style={styles.title}>{done ? 'Bag collected' : 'Order verified'}</Text>
         <Text style={styles.subtitle}>
@@ -149,15 +148,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     padding: 16,
     alignItems: 'center',
-  },
-  tickCircle: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
   },
   title: {
     fontSize: 30,

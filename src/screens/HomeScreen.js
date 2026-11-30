@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
 import DealCard from '../components/DealCard';
+import FadeInView from '../components/FadeInView';
 import { categories } from '../data/deals';
 import { user } from '../data/user';
 import { auth, db } from '../config/firebase';
@@ -111,15 +112,15 @@ export default function HomeScreen({ navigation }) {
 
         {/* one column on phones, two columns on tablets */}
         <View style={isTablet && styles.grid}>
-          {filteredDeals.map((deal) => (
-            <View key={deal.id} style={isTablet && styles.gridItem}>
+          {filteredDeals.map((deal, index) => (
+            <FadeInView key={deal.id} style={isTablet && styles.gridItem} delay={Math.min(index, 5) * 80}>
               <DealCard
                 deal={deal}
                 liked={favorites.includes(deal.id)}
                 onToggleLike={() => toggleFavorite(deal.id, favorites.includes(deal.id))}
                 onPress={() => navigation.navigate('DealDetail', { dealId: deal.id })}
               />
-            </View>
+            </FadeInView>
           ))}
         </View>
 
