@@ -16,6 +16,8 @@ export default function FavoritesScreen({ navigation }) {
   useEffect(() => {
     const stopUser = onSnapshot(doc(db, 'users', auth.currentUser.uid), (userDoc) => {
       setFavoriteIds(userDoc.data()?.favorites || []);
+    }, () => {
+      // ignore errors, e.g. while logging out
     });
     const stopDeals = onSnapshot(
       collection(db, 'deals'),

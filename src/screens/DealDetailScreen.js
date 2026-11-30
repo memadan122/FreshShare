@@ -16,15 +16,24 @@ export default function DealDetailScreen({ navigation, route }) {
   const [deal, setDeal] = useState(null);
   const [favorites, setFavorites] = useState([]);
   const [reserving, setReserving] = useState(false);
+  const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    const stopDeal = onSnapshot(doc(db, 'deals', dealId), (dealDoc) => {
-      if (dealDoc.exists()) {
-        setDeal({ id: dealDoc.id, ...dealDoc.data() });
-      }
-    });
+    const stopDeal = onSnapshot(
+      doc(db, 'deals', dealId),
+      (dealDoc) => {
+        if (dealDoc.exists()) {
+          setDeal({ id: dealDoc.id, ...dealDoc.data() });
+        } else {
+          setNotFound(true);
+        }
+      },
+      () => setNotFound(true)
+    );
     const stopUser = onSnapshot(doc(db, 'users', auth.currentUser.uid), (userDoc) => {
       setFavorites(userDoc.data()?.favorites || []);
+    }, () => {
+      // ignore errors, e.g. while logging out
     });
     return () => {
       stopDeal();
@@ -79,6 +88,17 @@ export default function DealDetailScreen({ navigation, route }) {
     }
     setReserving(false);
   };
+
+  // the partner removed this deal
+  if (notFound) {
+    return (
+      <View style={[styles.container, styles.center, { padding: 24 }]}>
+        <Ionicons name="bag-remove-outline" size={48} color={colors.textMuted} />
+        <Text style={[styles.heading, { textAlign: 'center' }]}>This deal is no longer available</Text>
+        <PrimaryButton title="Go back" onPress={() => navigation.goBack()} style={{ marginTop: 20, width: '100%' }} />
+      </View>
+    );
+  }
 
   if (!deal) {
     return (

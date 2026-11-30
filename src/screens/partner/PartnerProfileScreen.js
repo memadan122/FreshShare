@@ -18,6 +18,8 @@ export default function PartnerProfileScreen({ navigation }) {
   useEffect(() => {
     const unsubscribe = onSnapshot(doc(db, 'users', auth.currentUser.uid), (userDoc) => {
       setBusiness(userDoc.data() || {});
+    }, () => {
+      // ignore errors, e.g. while logging out
     });
     return unsubscribe;
   }, []);
@@ -43,8 +45,9 @@ export default function PartnerProfileScreen({ navigation }) {
         text: 'Log out',
         style: 'destructive',
         onPress: async () => {
-          await signOut(auth);
+          // leave the app screens first so their live listeners stop
           navigation.reset({ index: 0, routes: [{ name: 'PartnerLogin' }] });
+          await signOut(auth);
         },
       },
     ]);

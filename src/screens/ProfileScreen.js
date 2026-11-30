@@ -25,6 +25,8 @@ export default function ProfileScreen({ navigation }) {
     const uid = auth.currentUser.uid;
     const stopUser = onSnapshot(doc(db, 'users', uid), (userDoc) => {
       setProfile(userDoc.data() || {});
+    }, () => {
+      // ignore errors, e.g. while logging out
     });
     const ordersQuery = query(collection(db, 'orders'), where('customerId', '==', uid));
     const stopOrders = onSnapshot(ordersQuery, (snapshot) => {
@@ -82,8 +84,9 @@ export default function ProfileScreen({ navigation }) {
         text: 'Log out',
         style: 'destructive',
         onPress: async () => {
-          await signOut(auth);
+          // leave the app screens first so their live listeners stop
           navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+          await signOut(auth);
         },
       },
     ]);

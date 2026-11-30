@@ -38,6 +38,8 @@ export default function HomeScreen({ navigation }) {
     // the user's saved favorites
     const stopUser = onSnapshot(doc(db, 'users', auth.currentUser.uid), (userDoc) => {
       setFavorites(userDoc.data()?.favorites || []);
+    }, () => {
+      // ignore errors, e.g. while logging out
     });
 
     return () => {
