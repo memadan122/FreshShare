@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, Image, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import FormScrollView from '../../components/FormScrollView';
 import { signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../../config/firebase';
@@ -56,7 +57,7 @@ export default function PartnerLoginScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <FormScrollView contentContainerStyle={styles.content}>
         <View style={styles.logoRow}>
           <Logo size={30} />
           <View style={styles.badge}>
@@ -110,7 +111,7 @@ export default function PartnerLoginScreen({ navigation }) {
             <Text style={styles.link}>Customer login</Text>
           </TouchableOpacity>
         </View>
-      </ScrollView>
+      </FormScrollView>
     </SafeAreaView>
   );
 }

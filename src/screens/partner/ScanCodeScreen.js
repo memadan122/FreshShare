@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { View, Text, TextInput, Modal, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  Modal,
+  TouchableOpacity,
+  Alert,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -149,7 +160,11 @@ export default function ScanCodeScreen({ navigation, route }) {
       </View>
 
       <Modal visible={showCodeBox} transparent animationType="slide" onRequestClose={() => setShowCodeBox(false)}>
-        <View style={styles.modalBackground}>
+        {/* keeps the code box above the keyboard */}
+        <KeyboardAvoidingView
+          style={styles.modalBackground}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
           <View style={styles.modalBox}>
             <Text style={styles.modalTitle}>Enter order code</Text>
             <Text style={styles.modalText}>The code is shown under the customer's QR code, e.g. FS-48213.</Text>
@@ -171,7 +186,7 @@ export default function ScanCodeScreen({ navigation, route }) {
               <Text style={styles.cancel}>Cancel</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );

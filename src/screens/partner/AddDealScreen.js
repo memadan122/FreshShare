@@ -4,13 +4,13 @@ import {
   Text,
   TextInput,
   Image,
-  ScrollView,
   TouchableOpacity,
   Alert,
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import FormScrollView from '../../components/FormScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import { addDoc, collection, doc, getDoc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../../config/firebase';
@@ -173,7 +173,7 @@ export default function AddDealScreen({ navigation, route }) {
         <Text style={styles.headerTitle}>{editing ? 'Edit deal' : 'Add new deal'}</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <FormScrollView contentContainerStyle={styles.content}>
         <View>
           <TouchableOpacity onPress={() => setShowPhoto(true)} activeOpacity={0.9}>
             <Image source={image} style={styles.image} />
@@ -271,7 +271,7 @@ export default function AddDealScreen({ navigation, route }) {
         ) : (
           <PrimaryButton title={editing ? 'Save changes' : 'Publish deal'} onPress={handlePublish} />
         )}
-      </ScrollView>
+      </FormScrollView>
     </SafeAreaView>
   );
 }

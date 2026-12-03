@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import FormScrollView from '../../components/FormScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -62,7 +63,7 @@ export default function PartnerRegisterScreen({ navigation }) {
         <Text style={styles.headerTitle}>Register your business</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <FormScrollView contentContainerStyle={styles.content}>
         <Text style={styles.subtitle}>Join FreshShare and turn your surplus food into happy regulars.</Text>
 
         <InputField label="Business name" value={businessName} onChangeText={setBusinessName} placeholder="e.g. Sunrise Bakery" />
@@ -103,7 +104,7 @@ export default function PartnerRegisterScreen({ navigation }) {
         ) : (
           <PrimaryButton title="Create partner account" onPress={handleRegister} style={styles.button} />
         )}
-      </ScrollView>
+      </FormScrollView>
     </SafeAreaView>
   );
 }

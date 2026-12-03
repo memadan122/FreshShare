@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, ActivityIndicator, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import FormScrollView from '../components/FormScrollView';
 import { Ionicons } from '@expo/vector-icons';
 import { updateProfile } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
@@ -68,7 +69,7 @@ export default function EditProfileScreen({ navigation }) {
       {loading ? (
         <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 40 }} />
       ) : (
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <FormScrollView contentContainerStyle={styles.content}>
           <InputField
             label={role === 'partner' ? 'Business name' : 'Full name'}
             value={name}
@@ -105,7 +106,7 @@ export default function EditProfileScreen({ navigation }) {
           ) : (
             <PrimaryButton title="Save changes" onPress={handleSave} />
           )}
-        </ScrollView>
+        </FormScrollView>
       )}
     </SafeAreaView>
   );
