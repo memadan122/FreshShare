@@ -35,6 +35,12 @@
         {
           "cameraPermission": "FreshShare needs the camera to scan customers' pickup QR codes."
         }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "FreshShare uses Face ID so you can unlock the app quickly and safely."
+        }
       ]
     ]
   }

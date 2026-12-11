@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
+import BiometricToggle from '../components/BiometricToggle';
 import { colors, fontSize, radius, layout } from '../constants/theme';
 
 const defaultSettings = {
@@ -69,6 +70,11 @@ export default function SettingsScreen({ navigation }) {
           {renderToggle('pickupReminders', 'Pickup reminders', 'A helpful nudge before your pickup window.')}
           {renderToggle('favoriteAlerts', 'Favorite shop alerts', 'Be first to know when saved shops add bags.')}
           {renderToggle('news', 'FreshShare news', 'Community stories and occasional offers.', true)}
+        </View>
+
+        <Text style={styles.section}>SECURITY</Text>
+        <View style={styles.card}>
+          <BiometricToggle />
         </View>
 
         <Text style={styles.section}>LOCATION</Text>

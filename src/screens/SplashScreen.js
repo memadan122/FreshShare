@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { auth, db } from '../config/firebase';
+import { isLockOn } from '../utils/biometrics';
 import { colors, fontSize } from '../constants/theme';
 
 export default function SplashScreen({ navigation }) {
@@ -35,10 +36,16 @@ export default function SplashScreen({ navigation }) {
         // send partners to the partner app and customers to the customer app
         try {
           const userDoc = await getDoc(doc(db, 'users', user.uid));
+          let next = 'Main';
           if (userDoc.exists() && userDoc.data().role === 'partner') {
-            navigation.replace('PartnerMain');
+            next = 'PartnerMain';
+          }
+
+          // ask for Face ID / fingerprint first if the user turned it on
+          if (await isLockOn()) {
+            navigation.replace('Unlock', { next: next });
           } else {
-            navigation.replace('Main');
+            navigation.replace(next);
           }
         } catch (error) {
           navigation.replace('Login');

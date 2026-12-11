@@ -9,6 +9,7 @@ import { supportEmail } from '../../data/user';
 import { changeProfilePhoto } from '../../utils/profilePhoto';
 import PrimaryButton from '../../components/PrimaryButton';
 import PhotoViewer from '../../components/PhotoViewer';
+import BiometricToggle from '../../components/BiometricToggle';
 import { colors, fontSize, radius, layout } from '../../constants/theme';
 
 export default function PartnerProfileScreen({ navigation }) {
@@ -116,6 +117,10 @@ export default function PartnerProfileScreen({ navigation }) {
               {business.phone ? <Text style={styles.muted}>{business.phone}</Text> : null}
             </View>
           </View>
+        </View>
+
+        <View style={styles.infoCard}>
+          <BiometricToggle />
         </View>
 
         <PrimaryButton

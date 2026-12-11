@@ -7,6 +7,7 @@ import LoginScreen from '../screens/LoginScreen';
 import SignUpScreen from '../screens/SignUpScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
+import UnlockScreen from '../screens/UnlockScreen';
 import DealDetailScreen from '../screens/DealDetailScreen';
 import ReservedScreen from '../screens/ReservedScreen';
 import MainTabs from './MainTabs';
@@ -34,6 +35,7 @@ export default function AppNavigator() {
         }}
       >
         <Stack.Screen name="Splash" component={SplashScreen} />
+        <Stack.Screen name="Unlock" component={UnlockScreen} options={{ animation: 'fade' }} />
         <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ animation: 'fade' }} />
         <Stack.Screen name="Login" component={LoginScreen} options={{ animation: 'fade' }} />
         <Stack.Screen name="SignUp" component={SignUpScreen} />
