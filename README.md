@@ -78,7 +78,9 @@ Reserving a bag uses a Firestore **transaction**, so taking a bag and creating t
 
 ## Screenshots
 
-Taken on an Android phone using Expo Go.
+Taken on my phone using Expo Go.
+
+### Customer app
 
 | Splash | Onboarding 1 | Onboarding 2 | Onboarding 3 |
 |---|---|---|---|
@@ -99,6 +101,20 @@ Taken on an Android phone using Expo Go.
 | Log out | Coming soon |
 |---|---|
 | <img src="Screenshots/logout.png" width="180"> | <img src="Screenshots/coming-soon.png" width="180"> |
+
+### Restaurant partner app
+
+| Partner login | Register business | Dashboard | Add new deal |
+|---|---|---|---|
+| <img src="Screenshots/partner-login.png" width="180"> | <img src="Screenshots/partner-register.png" width="180"> | <img src="Screenshots/partner-dashboard.png" width="180"> | <img src="Screenshots/partner-add-deal.png" width="180"> |
+
+| Manage deals | Edit deal | Incoming orders | Order details |
+|---|---|---|---|
+| <img src="Screenshots/partner-deals.png" width="180"> | <img src="Screenshots/partner-edit-deal.png" width="180"> | <img src="Screenshots/partner-orders.png" width="180"> | <img src="Screenshots/partner-order-details.png" width="180"> |
+
+| Sales & impact | Restaurant profile |
+|---|---|
+| <img src="Screenshots/partner-reports.png" width="180"> | <img src="Screenshots/partner-profile.png" width="180"> |
 
 ## Tech used
 
